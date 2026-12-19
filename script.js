@@ -85,11 +85,11 @@
     const list=$("keyframeList");if(!list)return;
     list.innerHTML="";
     [...keyframes].sort((a,b)=>a.time-b.time).forEach((k,i)=>{
-      const chip=document.createElement("button");chip.className="keyframe-chip"+(Math.abs(k.time-state.time)<.35?" active":"");
+      const chip=document.createElement("button");chip.className="keyframe-chip"+(k.time===activeKeyframeTime?" active":"");
       chip.dataset.time=String(k.time);
       chip.textContent="◆ "+i+" · "+k.time.toFixed(1)+"s";
       chip.title=k.pose+" / "+k.expression;
-      chip.onclick=()=>{state.time=k.time;state.position=k.position;state.pose=k.pose;state.expression=k.expression;state.playing=false;$("playBtn").textContent="▶ Play";$("poseSelect").value=k.pose;$("expressionSelect").value=k.expression;$("position").value=k.position;$("positionValue").value=k.position;render(state.time)};
+      chip.onclick=()=>{state.time=k.time;state.position=k.position;state.pose=k.pose;state.expression=k.expression;state.playing=false;$("playBtn").textContent="▶ Play";$("poseSelect").value=k.pose;$("expressionSelect").value=k.expression;$("position").value=k.position;$("positionValue").value=k.position;activeKeyframeTime=-1;syncActiveKeyframe();render(state.time)};
       list.appendChild(chip);
     });
   }
@@ -125,7 +125,7 @@
   $("addKeyframe").onclick=addKeyframe;
   $("prevKeyframe").onclick=()=>jumpKeyframe(-1);
   $("nextKeyframe").onclick=()=>jumpKeyframe(1);
-  renderKeyframeList();
+  syncActiveKeyframe();
   $("fxToggle").onchange=e=>state.fx=e.target.checked;
   $("cameraToggle").onchange=e=>state.camera=e.target.checked;
   const bind=(id,key,out,format,scale=1)=>$(id).oninput=e=>{state[key]=Number(e.target.value)*scale;$(out).value=format(Number(e.target.value))};
