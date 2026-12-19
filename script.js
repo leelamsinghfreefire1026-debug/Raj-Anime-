@@ -3,7 +3,13 @@
   const ctx = canvas.getContext("2d");
   const $ = id => document.getElementById(id);
   const state = { playing:true, motion:true, fx:true, camera:true, zoom:1, cameraStrength:.5, wind:.55, glow:.45, pose:"idle", expression:"calm", position:630, time:0, last:0, duration:60 };
+  const KEYFRAME_STORAGE_KEY="raj-anime-keyframes-v1";
   let keyframes = [{time:0,position:630,pose:"idle",expression:"calm"}];
+  try {
+    const saved=JSON.parse(localStorage.getItem(KEYFRAME_STORAGE_KEY)||"null");
+    if(Array.isArray(saved)&&saved.length&&saved.every(k=>Number.isFinite(k.time)&&Number.isFinite(k.position)&&["idle","ready","power"].includes(k.pose)&&["calm","smile","focused","surprised"].includes(k.expression))) keyframes=saved;
+  } catch {}
+  let activeKeyframeTime=-1;
   const W=1280,H=720;
   let particles = Array.from({length:55},(_,i)=>({x:(i*197)%W,y:(i*113)%H,r:1+(i%3)*.65,s:.25+(i%5)*.12,p:i*1.7}));
   function resize(){const dpr=Math.min(devicePixelRatio||1,2);const rect=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
@@ -73,24 +79,33 @@
     state.pose=chosen.pose;state.expression=chosen.expression;
     $("poseSelect").value=state.pose;$("expressionSelect").value=state.expression;
     $("position").value=Math.round(state.position);$("positionValue").value=Math.round(state.position);
+    syncActiveKeyframe();
   }
   function renderKeyframeList(){
     const list=$("keyframeList");if(!list)return;
     list.innerHTML="";
     [...keyframes].sort((a,b)=>a.time-b.time).forEach((k,i)=>{
       const chip=document.createElement("button");chip.className="keyframe-chip"+(Math.abs(k.time-state.time)<.35?" active":"");
+      chip.dataset.time=String(k.time);
       chip.textContent="◆ "+i+" · "+k.time.toFixed(1)+"s";
       chip.title=k.pose+" / "+k.expression;
       chip.onclick=()=>{state.time=k.time;state.position=k.position;state.pose=k.pose;state.expression=k.expression;state.playing=false;$("playBtn").textContent="▶ Play";$("poseSelect").value=k.pose;$("expressionSelect").value=k.expression;$("position").value=k.position;$("positionValue").value=k.position;render(state.time)};
       list.appendChild(chip);
     });
   }
+  function syncActiveKeyframe(){
+    const frames=[...keyframes].sort((a,b)=>a.time-b.time);
+    const active=[...frames].filter(k=>k.time<=state.time+.001).pop()||frames[0];
+    const nextTime=active?active.time:-1;
+    if(nextTime!==activeKeyframeTime){activeKeyframeTime=nextTime;renderKeyframeList()}
+  }
+  function saveKeyframes(){try{localStorage.setItem(KEYFRAME_STORAGE_KEY,JSON.stringify(keyframes))}catch{}}
   function addKeyframe(){
     const time=Math.max(0,Math.min(state.duration,state.time));
     const frame={time,position:state.position,pose:state.pose,expression:state.expression};
     const existing=keyframes.findIndex(k=>Math.abs(k.time-time)<.15);
     if(existing>=0)keyframes[existing]=frame;else keyframes.push(frame);
-    keyframes.sort((a,b)=>a.time-b.time);renderKeyframeList();
+    keyframes.sort((a,b)=>a.time-b.time);saveKeyframes();activeKeyframeTime=-1;syncActiveKeyframe();
   }
   function jumpKeyframe(direction){
     const frames=[...keyframes].sort((a,b)=>a.time-b.time);
