@@ -2,20 +2,22 @@ import * as THREE from 'three';
 
 const canvas=document.querySelector('#scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x111b31);
 scene.fog=new THREE.Fog(0x111b31,13,30);
-const camera=new THREE.PerspectiveCamera(42,1,.1,80);
-camera.position.set(0,4.1,12.8); camera.lookAt(0,1.65,0);
+const camera=new THREE.PerspectiveCamera(38,9/16,.1,80);
+camera.position.set(0,3.25,10.7); camera.lookAt(0,1.72,0);
 scene.add(new THREE.HemisphereLight(0x9bb8ef,0x261b28,2.0));
 const key=new THREE.DirectionalLight(0xffd3a1,3.0);key.position.set(-5,9,6);key.castShadow=true;scene.add(key);
 const rim=new THREE.DirectionalLight(0x5a8dff,2.4);rim.position.set(5,5,-5);scene.add(rim);
 const floor=new THREE.Mesh(new THREE.CircleGeometry(13,64),new THREE.MeshStandardMaterial({color:0x222b3b,roughness:.94}));
 floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
+const moon=new THREE.Mesh(new THREE.CircleGeometry(2.15,48),new THREE.MeshBasicMaterial({color:0x8ba9d9,transparent:true,opacity:.12,depthWrite:false}));moon.position.set(0,4.4,-7);scene.add(moon);
+const horizonGlow=new THREE.PointLight(0x557acb,22,13);horizonGlow.position.set(0,2.5,-4);scene.add(horizonGlow);
 const grid=new THREE.GridHelper(24,24,0x4c5b78,0x303c55);grid.position.y=-.025;scene.add(grid);
 function mat(color,rough=.72,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
 const skin=mat(0xf0c29c), dark=mat(0x151723), orange=mat(0xf06a22), black=mat(0x171a25), gold=mat(0xd7b36c,.4,.55), red=mat(0x9e1831), white=mat(0xf1eee8);
@@ -75,8 +77,11 @@ function makeCharacter(kind){
  return {root,body,arms,legs,nar};
 }
 const naruto=makeCharacter('naruto'),itachi=makeCharacter('itachi');
-naruto.root.position.set(-2.15,0,0);itachi.root.position.set(2.15,0,0);itachi.root.rotation.y=Math.PI;
+naruto.root.position.set(-1.08,0,0);itachi.root.position.set(1.08,0,0);itachi.root.rotation.y=Math.PI;
 const particles=new THREE.Group();scene.add(particles);
+const auraMats=[new THREE.MeshBasicMaterial({color:0xff8a35,transparent:true,opacity:.22,side:THREE.DoubleSide}),new THREE.MeshBasicMaterial({color:0x4f9dff,transparent:true,opacity:.2,side:THREE.DoubleSide})];
+function makeAura(colorMat){const ring=new THREE.Mesh(new THREE.TorusGeometry(.88,.035,8,48),colorMat);ring.rotation.x=Math.PI/2;ring.position.y=.08;scene.add(ring);return ring;}
+const narAura=makeAura(auraMats[0]),itaAura=makeAura(auraMats[1]);
 function burst(color,count=24){for(let i=0;i<count;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.035+Math.random()*.045,8,8),new THREE.MeshBasicMaterial({color,transparent:true}));p.position.set((Math.random()-.5)*1.8,1.4+Math.random()*1.6,(Math.random()-.5)*.8);p.userData.v=new THREE.Vector3((Math.random()-.5)*.13,Math.random()*.12,(Math.random()-.5)*.1);p.userData.life=1;particles.add(p);}}
 let start=performance.now(),playing=false,elapsed=0,recording=false,recorder=null,chunks=[],lastBurst=-10;
 const duration=18;
@@ -99,19 +104,21 @@ function update(t){
  $('shot').textContent=names[idx];$('clock').textContent='00:'+String(Math.floor(t)).padStart(2,'0');
  $('hint').textContent=['Two shinobi face each other…','A rapid exchange of strikes!','A sharp dodge and counter!','Energy erupts between them!','The battlefield falls silent.'][idx];
  pose(naruto,t,phase);pose(itachi,t,phase);
- const approach=t<3?0:t<7?Math.sin((t-3)/4*Math.PI)*.7:t<11?.2:t<15?.15:0;
- naruto.root.position.x=-2.15+approach;itachi.root.position.x=2.15-approach;
+ const approach=t<3?0:t<7?Math.sin((t-3)/4*Math.PI)*.62:t<11?.16:t<15?.12:0;
+ naruto.root.position.x=-1.08+approach;itachi.root.position.x=1.08-approach;
  naruto.root.rotation.y=t>3&&t<11?.15:0;itachi.root.rotation.y=Math.PI+(t>3&&t<11?-.15:0);
- camera.position.x=Math.sin(t*.35)*.28;camera.position.z=12.8-(t>6&&t<15?.65:0);camera.lookAt(0,1.65,0);
+ naruto.root.rotation.z=t>6&&t<11?Math.sin(t*5)*.035:0;itachi.root.rotation.z=t>6&&t<11?-Math.sin(t*5)*.035:0;
+ camera.position.x=Math.sin(t*.42)*.16;camera.position.y=3.25+Math.sin(t*.7)*.07;camera.position.z=10.7-(t>6&&t<15?.38:0);camera.lookAt(0,1.72,0);
+ narAura.position.x=naruto.root.position.x;itaAura.position.x=itachi.root.position.x;narAura.material.opacity=.12+Math.sin(t*5)*.07;itaAura.material.opacity=.1+Math.sin(t*4.4+1)*.07;narAura.scale.setScalar(1+Math.sin(t*4)*.06);itaAura.scale.setScalar(1+Math.sin(t*4+1)*.06);
  if((t>6.8&&t<7.1||t>10.8&&t<11.1||t>14.7&&t<15)&&t-lastBurst>2){burst(t>10?0x65a8ff:0xffa34d,32);lastBurst=t;}
  particles.children.forEach(p=>{p.position.add(p.userData.v);p.userData.life-=.018;p.scale.multiplyScalar(.985);p.material.opacity=Math.max(0,p.userData.life);if(p.userData.life<=0)particles.remove(p);});
 }
-function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 window.addEventListener('resize',resize);resize();
 function loop(now){requestAnimationFrame(loop);if(playing){elapsed=(now-start)/1000;if(elapsed>=duration){elapsed=duration;playing=false;$('play').textContent='▶ Play cinematic';}update(elapsed);}renderer.render(scene,camera);}
 requestAnimationFrame(loop);
 $('play').onclick=()=>{if(!playing){if(elapsed>=duration)elapsed=0;start=performance.now()-elapsed*1000;playing=true;$('play').textContent='Ⅱ Pause';}else{playing=false;$('play').textContent='▶ Play cinematic';}};
 $('restart').onclick=()=>{playing=false;elapsed=0;particles.clear();lastBurst=-10;update(0);$('play').textContent='▶ Play cinematic';};
-$('record').onclick=()=>{if(!recording){const stream=renderer.domElement.captureStream(30);chunks=[];recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9'});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='naruto-vs-itachi-3d-preview.webm';a.click();$('download').disabled=false;};recorder.start();recording=true;$('record').textContent='■ Stop recording';if(!playing)$('play').click();}else{recorder.stop();recording=false;$('record').textContent='● Record video';}};
+$('record').onclick=()=>{if(!recording){const stream=renderer.domElement.captureStream(30);chunks=[];const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='naruto-vs-itachi-3d-preview.webm';a.click();$('download').disabled=false;};recorder.start();recording=true;$('record').textContent='■ Stop recording';if(!playing)$('play').click();}else{recorder.stop();recording=false;$('record').textContent='● Record video';}};
 $('download').onclick=()=>{if(chunks.length){const blob=new Blob(chunks,{type:'video/webm'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='naruto-vs-itachi-3d-preview.webm';a.click();}};
 update(0);
