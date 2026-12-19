@@ -106,7 +106,7 @@ function cameraFor(t){
  ];
  let i=shots.findIndex(v=>t>=v.a&&t<v.b);if(i<0)i=shots.length-1;
  const a=shots[i],b=shots[Math.min(i+1,shots.length-1)];
- const blend=clamp((t-a.a)/Math.min(.65,a.b-a.a),0,1),smooth=blend*blend*(3-2*blend);
+ const cutWindow=Math.min(.45,(a.b-a.a)*.22),blend=clamp((t-(a.b-cutWindow))/cutWindow,0,1),smooth=blend*blend*(3-2*blend);
  return {zoom:lerp(a.z,b.z,smooth),x:lerp(a.x,b.x,smooth),label:a.label,shot:i}
 }
 function activeData(id){return fighters[id]}
