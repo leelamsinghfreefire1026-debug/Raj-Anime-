@@ -26,7 +26,8 @@ function drawFighter(id,t,xOverride,poseOverride){
  const recoil=pose==='hit',power=pose==='power',guard=pose==='ready';
  const sway=Math.sin(t*3+(id==='rin'?1:0))*2.4+(attacking?phase*5:0)+(dodge*(id==='shin'?1:-1)*24);
  const bob=Math.sin(t*5+(id==='rin'?2:0))*2+(attacking?-phase*5:0)+(recoil?-4:0)+dodge*18;
- const lean=(attacking?phase*.13:recoil?-.10:power?.06:0)+dodge*(id==='shin'?.24:-.24);
+ const turn=(attacking?Math.sin(phase*Math.PI)*.10:0)+(recoil?-.035:0)+(power?Math.sin(t*2.2)*.018:0);
+ const lean=(attacking?phase*.13:recoil?-.10:power?.06:0)+dodge*(id==='shin'?.24:-.24)+turn;
  let leadArm=guard?[-48,-120]:power?[-67,-70]:recoil?[-75,-92]:[-50,-90];
  let rearArm=guard?[48,-120]:power?[68,-78]:recoil?[65,-65]:[50,-90];
  if(dodge){leadArm=[-58,-105];rearArm=[62,-105]}
@@ -88,20 +89,20 @@ function fightPose(t,id){
 }
 function cameraFor(t){
  const shots=[
-  {a:0,b:4,z:1.00,label:'CAM 01 · ESTABLISHING WIDE'},
-  {a:4,b:7,z:1.16,label:'CAM 02 · SHIN CLOSE-UP'},
-  {a:7,b:10,z:1.22,label:'CAM 03 · IMPACT CUT'},
-  {a:10,b:14,z:1.04,label:'CAM 04 · RIN COUNTER'},
-  {a:14,b:18,z:1.20,label:'CAM 05 · COUNTER IMPACT'},
-  {a:18,b:22,z:1.02,label:'CAM 06 · TWO-SHOT'},
-  {a:22,b:26,z:1.12,label:'CAM 07 · POWER BUILD'},
-  {a:26,b:27.2,z:1.28,label:'CAM 08 · FINAL CLASH'},
-  {a:27.2,b:30,z:1.08,label:'CAM 09 · HERO ENDING'}
+  {a:0,b:4,z:1.00,x:640,label:'CAM 01 · ESTABLISHING WIDE'},
+  {a:4,b:7,z:1.16,x:505,label:'CAM 02 · SHIN CLOSE-UP'},
+  {a:7,b:10,z:1.22,x:640,label:'CAM 03 · IMPACT CUT'},
+  {a:10,b:14,z:1.08,x:775,label:'CAM 04 · RIN COUNTER'},
+  {a:14,b:18,z:1.20,x:650,label:'CAM 05 · COUNTER IMPACT'},
+  {a:18,b:22,z:1.02,x:640,label:'CAM 06 · TWO-SHOT'},
+  {a:22,b:26,z:1.12,x:640,label:'CAM 07 · POWER BUILD'},
+  {a:26,b:27.2,z:1.28,x:640,label:'CAM 08 · FINAL CLASH'},
+  {a:27.2,b:30,z:1.08,x:640,label:'CAM 09 · HERO ENDING'}
  ];
  let i=shots.findIndex(v=>t>=v.a&&t<v.b);if(i<0)i=shots.length-1;
  const a=shots[i],b=shots[Math.min(i+1,shots.length-1)];
  const blend=clamp((t-a.a)/Math.min(.65,a.b-a.a),0,1),smooth=blend*blend*(3-2*blend);
- return {zoom:lerp(a.z,b.z,smooth),x:640,label:a.label,shot:i}
+ return {zoom:lerp(a.z,b.z,smooth),x:lerp(a.x,b.x,smooth),label:a.label,shot:i}
 }
 function activeData(id){return fighters[id]}
 function applyFrames(id){let fs=[...keyframes[id]].sort((a,b)=>a.time-b.time);if(!fs.length)return;let a=fs[0],b=fs[fs.length-1];for(let i=0;i<fs.length-1;i++)if(state.time>=fs[i].time&&state.time<=fs[i+1].time){a=fs[i];b=fs[i+1];break}if(state.time>=b.time)a=b;let m=clamp((state.time-a.time)/Math.max(.001,b.time-a.time),0,1),f=fighters[id];f.x=lerp(a.x,b.x,m);let chosen=state.time>=b.time?b:a;f.pose=chosen.pose;f.expression=chosen.expression}
