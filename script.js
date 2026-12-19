@@ -20,16 +20,19 @@ ctx.fillStyle=state.scene==='forest'?'#183e35':'#111a2a';ctx.fillRect(0,570,W,15
 function drawFighter(id,t,xOverride,poseOverride){
  const f=fighters[id],x=xOverride??f.x,pose=poseOverride??f.pose,expr=f.expression;
  const phase=.5-.5*Math.cos(t*9+(id==='rin'?1.2:0));
+ const pulse=(a,b)=>t<a||t>b?0:Math.sin(Math.PI*(t-a)/(b-a));
+ const dodge=id==='shin'?pulse(10.05,11.35):pulse(19.05,20.35);
  const attacking=pose==='attack',kicking=attacking&&t>13&&t<16.5;
  const recoil=pose==='hit',power=pose==='power',guard=pose==='ready';
- const sway=Math.sin(t*3+(id==='rin'?1:0))*2.4+(attacking?phase*5:0);
- const bob=Math.sin(t*5+(id==='rin'?2:0))*2+(attacking?-phase*5:0)+(recoil?-4:0);
- const lean=attacking?phase*.13:recoil?-.10:power?.06:0;
+ const sway=Math.sin(t*3+(id==='rin'?1:0))*2.4+(attacking?phase*5:0)+(dodge*(id==='shin'?1:-1)*24);
+ const bob=Math.sin(t*5+(id==='rin'?2:0))*2+(attacking?-phase*5:0)+(recoil?-4:0)+dodge*18;
+ const lean=(attacking?phase*.13:recoil?-.10:power?.06:0)+dodge*(id==='shin'?.24:-.24);
  let leadArm=guard?[-48,-120]:power?[-67,-70]:recoil?[-75,-92]:[-50,-90];
  let rearArm=guard?[48,-120]:power?[68,-78]:recoil?[65,-65]:[50,-90];
+ if(dodge){leadArm=[-58,-105];rearArm=[62,-105]}
  if(attacking&&!kicking){leadArm=[-44,-112];rearArm=[72+phase*58,-132-phase*10]}
  if(attacking&&kicking){leadArm=[-55,-116];rearArm=[55,-105]}
- ctx.save();ctx.translate(x+sway,570+bob);ctx.rotate(lean);ctx.scale(f.scale*(id==='rin'?-1:1),f.scale);
+ ctx.save();ctx.translate(x+sway,570+bob);ctx.rotate(lean);ctx.scale(f.scale*(id==='rin'?-1:1),f.scale*(1-dodge*.12));
  // Scarf trails with stronger motion during a strike.
  ctx.fillStyle=f.scarf;ctx.beginPath();ctx.moveTo(-24,-135);ctx.quadraticCurveTo(-110,-145-stateWind(t)*35-phase*(attacking?20:0),-150+Math.sin(t*5)*12-phase*12,-96);ctx.quadraticCurveTo(-90,-115,-18,-112);ctx.fill();
  // Footwork: alternating steps, planted pivots and a clean kick extension.
@@ -60,6 +63,7 @@ function drawFighter(id,t,xOverride,poseOverride){
  ctx.fillStyle=f.eye;ctx.fillRect(-16,-187,5,eh);ctx.fillRect(15,-187,5,eh);ctx.fillStyle='#172235';ctx.fillRect(-14,-186,3,eh-1);ctx.fillRect(17,-186,3,eh-1);
  ctx.strokeStyle='#8e5546';ctx.lineWidth=2;ctx.beginPath();if(expr==='smile'){ctx.moveTo(-12,-159);ctx.quadraticCurveTo(0,-147,12,-159)}else if(expr==='surprised'){ctx.ellipse(0,-157,5,8,0,0,Math.PI*2)}else{ctx.moveTo(-10,-158);ctx.lineTo(10,-158)}ctx.stroke();
  // Subtle speed accents during committed strikes.
+ if(dodge>.15){ctx.globalAlpha=dodge*.32;ctx.strokeStyle='#d9f5ff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-95,-145);ctx.quadraticCurveTo(-125,-110,-82,-72);ctx.stroke();ctx.globalAlpha=1}
  if(attacking&&phase>.35){ctx.globalAlpha=.25+phase*.35;ctx.strokeStyle='#e8f7ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(55,-132);ctx.lineTo(105+phase*35,-144);ctx.moveTo(55,-115);ctx.lineTo(115+phase*30,-118);ctx.stroke()}
  ctx.restore()
 }
