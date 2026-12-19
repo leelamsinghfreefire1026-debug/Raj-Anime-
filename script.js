@@ -14,6 +14,13 @@
     for(let layer=0;layer<3;layer++){let y=430+layer*50;ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=8){let yy=y-Math.sin((x+layer*100)/120)*35-Math.sin(x/43+layer)*12;ctx.lineTo(x,yy)}ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle=["#34405c","#25334b","#19263a"][layer];ctx.fill()}
   }
   function clouds(t){for(let i=0;i<7;i++){let x=((i*235+t*(7+i%3))%(W+300))-150,y=135+(i%4)*65;ctx.save();ctx.globalAlpha=.10+(i%3)*.025;ctx.fillStyle="#ffe5df";for(let j=0;j<5;j++){ctx.beginPath();ctx.ellipse(x+j*27,y+Math.sin(j+i)*5,35,12,0,0,Math.PI*2);ctx.fill()}ctx.restore()}}
+  function movingStar(t){
+    // A small star drifts slowly across the evening sky.
+    const x=150+((t*7)%980), y=112+Math.sin(t*.22)*9;
+    ctx.save();ctx.globalAlpha=.72+.2*Math.sin(t*1.4);ctx.shadowColor="#fff2c8";ctx.shadowBlur=16;
+    ctx.fillStyle="#fff4cf";ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=.24;ctx.strokeStyle="#fff0c5";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-20,y+3);ctx.lineTo(x-5,y+1);ctx.stroke();ctx.restore();
+  }
   function city(){ctx.fillStyle="#172239";for(let i=0;i<24;i++){let x=i*58-10,w=35+(i%3)*12,h=70+(i*37)%115;ctx.fillRect(x,485-h,w,h);ctx.fillStyle="#d89a7b55";for(let yy=500-h;yy<480;yy+=20)for(let xx=x+8;xx<x+w-5;xx+=14)ctx.fillRect(xx,yy,4,7);ctx.fillStyle="#172239"}}
   function rooftop(){ctx.fillStyle="#111a2a";ctx.beginPath();ctx.moveTo(0,570);ctx.lineTo(1280,570);ctx.lineTo(1280,720);ctx.lineTo(0,720);ctx.fill();ctx.fillStyle="#27364a";ctx.fillRect(0,570,1280,9);ctx.fillStyle="#43516a";ctx.fillRect(0,580,1280,3);for(let i=0;i<18;i++){ctx.fillStyle="#1a273a";ctx.fillRect(i*78,600,2,120)}}
   function character(t){let sway=state.motion?Math.sin(t*2.4)*5:0,bob=state.motion?Math.sin(t*3.2)*5:0,wind=state.fx?state.wind:0;
@@ -43,10 +50,11 @@
     ctx.restore();
   }
   function drawParticles(t){if(!state.fx)return;ctx.save();for(const p of particles){let x=(p.x+t*p.s*state.wind*18)%W,y=(p.y+Math.sin(t+p.p)*10)%H;ctx.globalAlpha=.15+.35*(.5+.5*Math.sin(t*2+p.p));ctx.fillStyle="#ffe1b3";ctx.beginPath();ctx.arc(x,y,p.r,0,Math.PI*2);ctx.fill()}ctx.restore()}
-  function render(t){ctx.clearRect(0,0,W,H);let drift=state.camera?Math.sin(t*.35)*state.cameraStrength*8:0;ctx.save();ctx.translate(W/2,H/2);ctx.scale(state.zoom,state.zoom);ctx.translate(-W/2+drift,-H/2);sky();clouds(t);city();rooftop();character(t);drawParticles(t);ctx.restore();
+  function render(t){ctx.clearRect(0,0,W,H);let drift=state.camera?Math.sin(t*.35)*state.cameraStrength*8:0;ctx.save();ctx.translate(W/2,H/2);ctx.scale(state.zoom,state.zoom);ctx.translate(-W/2+drift,-H/2);sky();clouds(t);movingStar(t);city();rooftop();character(t);drawParticles(t);ctx.restore();
     if(state.glow>0){let g=ctx.createRadialGradient(910,360,100,910,360,650);g.addColorStop(0,"#ffc78a00");g.addColorStop(1,"#ffbd7a"+Math.round(state.glow*.17*255).toString(16).padStart(2,"0"));ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   }
-  function loop(now){let dt=Math.min((now-state.last)/1000||0,.05);state.last=now;if(state.playing)state.time+=dt;render(state.time);$("scrub").value=(state.time%state.duration)/state.duration*100;$("timeLabel").textContent="00:"+String(Math.floor(state.time%60)).padStart(2,"0");requestAnimationFrame(loop)}
+  let fpsFrames=0,fpsStart=0;
+  function loop(now){let dt=Math.min((now-state.last)/1000||0,.05);state.last=now;if(state.playing)state.time+=dt;fpsFrames++;if(now-fpsStart>=1000){$("fps").textContent=Math.round(fpsFrames*1000/(now-fpsStart))+" FPS";fpsFrames=0;fpsStart=now}render(state.time);$("scrub").value=(state.time%state.duration)/state.duration*100;$("timeLabel").textContent="00:"+String(Math.floor(state.time%60)).padStart(2,"0");requestAnimationFrame(loop)}
   requestAnimationFrame(loop);
   $("playBtn").onclick=()=>{state.playing=!state.playing;$("playBtn").textContent=state.playing?"Ⅱ Pause":"▶ Play"};
   $("restartBtn").onclick=()=>{state.time=0;state.playing=true;$("playBtn").textContent="Ⅱ Pause"};
