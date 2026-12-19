@@ -32,11 +32,11 @@ test('3D scene renders, timeline seeks, playback controls work and WebM records'
 
   await page.locator('#play').click();
   await page.waitForTimeout(750);
-  const movingTime = await page.locator('#clock').textContent();
   await page.locator('#play').click();
-  await page.waitForTimeout(350);
   const pausedTime = await page.locator('#clock').textContent();
-  expect(pausedTime).toBe(movingTime);
+  await page.waitForTimeout(500);
+  const stillPausedTime = await page.locator('#clock').textContent();
+  expect(stillPausedTime).toBe(pausedTime);
 
   await page.locator('#restart').click();
   await expect(page.locator('#clock')).toHaveText('00:00');
