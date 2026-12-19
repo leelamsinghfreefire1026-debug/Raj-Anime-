@@ -77,7 +77,7 @@ function makeCharacter(kind){
  return {root,body,arms,legs,nar};
 }
 const naruto=makeCharacter('naruto'),itachi=makeCharacter('itachi');
-naruto.root.position.set(-1.08,0,0);itachi.root.position.set(1.08,0,0);itachi.root.rotation.y=Math.PI;
+naruto.root.position.set(-1.08,0,0);itachi.root.position.set(1.08,0,0);itachi.root.rotation.y=-.12;
 const particles=new THREE.Group();scene.add(particles);
 const auraMats=[new THREE.MeshBasicMaterial({color:0xff8a35,transparent:true,opacity:.22,side:THREE.DoubleSide}),new THREE.MeshBasicMaterial({color:0x4f9dff,transparent:true,opacity:.2,side:THREE.DoubleSide})];
 function makeAura(colorMat){const ring=new THREE.Mesh(new THREE.TorusGeometry(.88,.035,8,48),colorMat);ring.rotation.x=Math.PI/2;ring.position.y=.08;scene.add(ring);return ring;}
@@ -106,7 +106,7 @@ function update(t){
  pose(naruto,t,phase);pose(itachi,t,phase);
  const approach=t<3?0:t<7?Math.sin((t-3)/4*Math.PI)*.62:t<11?.16:t<15?.12:0;
  naruto.root.position.x=-1.08+approach;itachi.root.position.x=1.08-approach;
- naruto.root.rotation.y=t>3&&t<11?.15:0;itachi.root.rotation.y=Math.PI+(t>3&&t<11?-.15:0);
+ naruto.root.rotation.y=t>3&&t<11?.12:0;itachi.root.rotation.y=t>3&&t<11?-.12:-.12;
  naruto.root.rotation.z=t>6&&t<11?Math.sin(t*5)*.035:0;itachi.root.rotation.z=t>6&&t<11?-Math.sin(t*5)*.035:0;
  camera.position.x=Math.sin(t*.42)*.16;camera.position.y=3.25+Math.sin(t*.7)*.07;camera.position.z=10.7-(t>6&&t<15?.38:0);camera.lookAt(0,1.72,0);
  narAura.position.x=naruto.root.position.x;itaAura.position.x=itachi.root.position.x;narAura.material.opacity=.12+Math.sin(t*5)*.07;itaAura.material.opacity=.1+Math.sin(t*4.4+1)*.07;narAura.scale.setScalar(1+Math.sin(t*4)*.06);itaAura.scale.setScalar(1+Math.sin(t*4+1)*.06);
@@ -115,7 +115,7 @@ function update(t){
 }
 function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 window.addEventListener('resize',resize);resize();
-function loop(now){requestAnimationFrame(loop);if(playing){elapsed=(now-start)/1000;if(elapsed>=duration){elapsed=duration;playing=false;$('play').textContent='▶ Play cinematic';}update(elapsed);}renderer.render(scene,camera);}
+function loop(now){requestAnimationFrame(loop);if(playing){elapsed=(now-start)/1000;if(elapsed>=duration){elapsed=duration;playing=false;$('play').textContent='▶ Play cinematic';if(recording&&recorder?.state==='recording'){recorder.stop();recording=false;$('record').textContent='● Record video';}}update(elapsed);}renderer.render(scene,camera);}
 requestAnimationFrame(loop);
 $('play').onclick=()=>{if(!playing){if(elapsed>=duration)elapsed=0;start=performance.now()-elapsed*1000;playing=true;$('play').textContent='Ⅱ Pause';}else{playing=false;$('play').textContent='▶ Play cinematic';}};
 $('restart').onclick=()=>{playing=false;elapsed=0;particles.clear();lastBurst=-10;update(0);$('play').textContent='▶ Play cinematic';};
