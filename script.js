@@ -2,7 +2,7 @@
   const canvas = document.getElementById("scene");
   const ctx = canvas.getContext("2d");
   const $ = id => document.getElementById(id);
-  const state = { playing:true, motion:true, fx:true, camera:true, zoom:1, cameraStrength:.5, wind:.55, glow:.45, time:0, last:0, duration:60 };
+  const state = { playing:true, motion:true, fx:true, camera:true, zoom:1, cameraStrength:.5, wind:.55, glow:.45, pose:"idle", expression:"calm", time:0, last:0, duration:60 };
   const W=1280,H=720;
   let particles = Array.from({length:55},(_,i)=>({x:(i*197)%W,y:(i*113)%H,r:1+(i%3)*.65,s:.25+(i%5)*.12,p:i*1.7}));
   function resize(){const dpr=Math.min(devicePixelRatio||1,2);const rect=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
@@ -24,6 +24,9 @@
   function city(){ctx.fillStyle="#172239";for(let i=0;i<24;i++){let x=i*58-10,w=35+(i%3)*12,h=70+(i*37)%115;ctx.fillRect(x,485-h,w,h);ctx.fillStyle="#d89a7b55";for(let yy=500-h;yy<480;yy+=20)for(let xx=x+8;xx<x+w-5;xx+=14)ctx.fillRect(xx,yy,4,7);ctx.fillStyle="#172239"}}
   function rooftop(){ctx.fillStyle="#111a2a";ctx.beginPath();ctx.moveTo(0,570);ctx.lineTo(1280,570);ctx.lineTo(1280,720);ctx.lineTo(0,720);ctx.fill();ctx.fillStyle="#27364a";ctx.fillRect(0,570,1280,9);ctx.fillStyle="#43516a";ctx.fillRect(0,580,1280,3);for(let i=0;i<18;i++){ctx.fillStyle="#1a273a";ctx.fillRect(i*78,600,2,120)}}
   function character(t){let sway=state.motion?Math.sin(t*2.4)*5:0,bob=state.motion?Math.sin(t*3.2)*5:0,wind=state.fx?state.wind:0;
+    const pose=state.pose, expr=state.expression;
+    const leftArm=pose==="ready"?[-48,-112]:pose==="power"?[-65,-78]:[-54,-88];
+    const rightArm=pose==="ready"?[48,-112]:pose==="power"?[65,-78]:[48,-88];
     ctx.save();ctx.translate(630+sway,566+bob);ctx.scale(1.12,1.12);
     // scarf trailing in the breeze
     ctx.fillStyle="#b84e45";ctx.beginPath();ctx.moveTo(-25,-132);ctx.quadraticCurveTo(-105,-145-wind*35,-150+Math.sin(t*3)*14,-95);ctx.quadraticCurveTo(-90,-118,-20,-110);ctx.fill();
@@ -34,8 +37,8 @@
     let body=ctx.createLinearGradient(-40,-150,40,-55);body.addColorStop(0,"#e18a3f");body.addColorStop(1,"#b94e2e");ctx.fillStyle=body;ctx.beginPath();ctx.moveTo(-34,-145);ctx.lineTo(30,-145);ctx.lineTo(42,-63);ctx.lineTo(-40,-63);ctx.closePath();ctx.fill();
     ctx.fillStyle="#253a5b";ctx.fillRect(-8,-143,17,80);ctx.fillStyle="#f4c17a";ctx.fillRect(-4,-135,8,65);
     // arms
-    ctx.strokeStyle="#e18a3f";ctx.lineWidth=20;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-29,-130);ctx.lineTo(-54,-88+Math.sin(t*2)*3);ctx.stroke();ctx.beginPath();ctx.moveTo(28,-130);ctx.lineTo(48,-88-Math.sin(t*2)*3);ctx.stroke();
-    ctx.fillStyle="#dba77f";ctx.beginPath();ctx.arc(-55,-82,11,0,Math.PI*2);ctx.arc(49,-82,11,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#e18a3f";ctx.lineWidth=20;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-29,-130);ctx.lineTo(leftArm[0],leftArm[1]+Math.sin(t*2)*3);ctx.stroke();ctx.beginPath();ctx.moveTo(28,-130);ctx.lineTo(rightArm[0],rightArm[1]-Math.sin(t*2)*3);ctx.stroke();
+    ctx.fillStyle="#dba77f";ctx.beginPath();ctx.arc(leftArm[0],leftArm[1]+7,11,0,Math.PI*2);ctx.arc(rightArm[0],rightArm[1]+7,11,0,Math.PI*2);ctx.fill();
     // neck and face
     ctx.fillStyle="#c98d69";ctx.fillRect(-12,-165,24,28);ctx.fillStyle="#e8b28c";ctx.beginPath();ctx.ellipse(0,-191,37,43,0,0,Math.PI*2);ctx.fill();
     // hair silhouette
@@ -43,8 +46,12 @@
     // forehead band
     ctx.fillStyle="#293c59";ctx.fillRect(-38,-218,76,13);ctx.fillStyle="#b9c8d5";ctx.fillRect(-10,-217,22,11);ctx.strokeStyle="#536b84";ctx.strokeRect(-7,-215,16,7);
     // eyes / brows
-    ctx.fillStyle="#24354b";ctx.fillRect(-23,-193,14,4);ctx.fillRect(9,-193,14,4);ctx.fillStyle="#fff";ctx.fillRect(-21,-187,12,7);ctx.fillRect(10,-187,12,7);ctx.fillStyle="#3b8dba";ctx.fillRect(-16,-187,5,7);ctx.fillRect(15,-187,5,7);ctx.fillStyle="#172235";ctx.fillRect(-14,-186,3,6);ctx.fillRect(17,-186,3,6);
-    ctx.strokeStyle="#8e5546";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-5,-173);ctx.lineTo(3,-171);ctx.stroke();ctx.beginPath();ctx.moveTo(-10,-158);ctx.quadraticCurveTo(0,-152,10,-158);ctx.stroke();
+    ctx.fillStyle="#24354b";
+    if(expr==="focused"){ctx.beginPath();ctx.moveTo(-24,-196);ctx.lineTo(-9,-191);ctx.lineTo(-9,-188);ctx.lineTo(-24,-192);ctx.fill();ctx.beginPath();ctx.moveTo(24,-196);ctx.lineTo(9,-191);ctx.lineTo(9,-188);ctx.lineTo(24,-192);ctx.fill()}
+    else{ctx.fillRect(-23,-193,14,4);ctx.fillRect(9,-193,14,4)}
+    ctx.fillStyle="#fff";let eyeH=expr==="surprised"?10:7;ctx.fillRect(-21,-187,12,eyeH);ctx.fillRect(10,-187,12,eyeH);ctx.fillStyle="#3b8dba";ctx.fillRect(-16,-187,5,eyeH);ctx.fillRect(15,-187,5,eyeH);ctx.fillStyle="#172235";ctx.fillRect(-14,-186,3,eyeH-1);ctx.fillRect(17,-186,3,eyeH-1);
+    ctx.strokeStyle="#8e5546";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-5,-173);ctx.lineTo(3,-171);ctx.stroke();
+    ctx.beginPath();if(expr==="smile"){ctx.moveTo(-12,-159);ctx.quadraticCurveTo(0,-147,12,-159)}else if(expr==="surprised"){ctx.ellipse(0,-157,5,8,0,0,Math.PI*2)}else if(expr==="focused"){ctx.moveTo(-9,-157);ctx.lineTo(9,-157)}else{ctx.moveTo(-10,-158);ctx.quadraticCurveTo(0,-152,10,-158)}ctx.stroke();
     // hair side spikes
     ctx.fillStyle="#e9bd43";ctx.beginPath();ctx.moveTo(-33,-199);ctx.lineTo(-48,-181);ctx.lineTo(-28,-188);ctx.moveTo(32,-200);ctx.lineTo(48,-182);ctx.lineTo(28,-189);ctx.fill();
     ctx.restore();
@@ -60,6 +67,8 @@
   $("restartBtn").onclick=()=>{state.time=0;state.playing=true;$("playBtn").textContent="Ⅱ Pause"};
   $("scrub").oninput=e=>{state.time=Number(e.target.value)/100*state.duration};
   $("motionToggle").onchange=e=>state.motion=e.target.checked;
+  $("poseSelect").onchange=e=>state.pose=e.target.value;
+  $("expressionSelect").onchange=e=>state.expression=e.target.value;
   $("fxToggle").onchange=e=>state.fx=e.target.checked;
   $("cameraToggle").onchange=e=>state.camera=e.target.checked;
   const bind=(id,key,out,format,scale=1)=>$(id).oninput=e=>{state[key]=Number(e.target.value)*scale;$(out).value=format(Number(e.target.value))};
