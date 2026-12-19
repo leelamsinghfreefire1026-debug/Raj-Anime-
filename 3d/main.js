@@ -216,24 +216,27 @@ function update(t){
  itachi.root.position.x=1.08-approach-counter*.13+retreat*.12;
  naruto.root.position.z=t>=7&&t<11?retreat*.5:0;
  itachi.root.position.z=t>=7&&t<11?-retreat*.38:0;
- naruto.root.rotation.y=t>3&&t<11?.18:0;itachi.root.rotation.y=t>3&&t<11?-.18:-.12;
- naruto.root.rotation.z=t>6&&t<11?Math.sin(t*5)*.055:0;itachi.root.rotation.z=t>6&&t<11?-Math.sin(t*5)*.055:0;
- // Cinematic shot language: wide establishing frame, tracking rush, orbit-like dodge,
- // tight energy close-up, then a slow pull-back for the final face-off.
+ const faceTurn=smoothstep(2.8,3.8,t)*(1-smoothstep(10.2,11.3,t));
+ const dodgeLean=smoothstep(6.7,7.5,t)*(1-smoothstep(10.2,11.1,t));
+ naruto.root.rotation.y=faceTurn*.18;itachi.root.rotation.y=-.12-faceTurn*.06;
+ naruto.root.rotation.z=dodgeLean*Math.sin(t*5)*.045;itachi.root.rotation.z=-dodgeLean*Math.sin(t*5)*.045;
+ // Phase 11: continuous camera transitions instead of abrupt shot changes.
  const impactShake=t>12.55&&t<13.65?Math.sin(t*48)*.065:0;
- const close=t>=11&&t<15;
- const dodgeShot=t>=7&&t<11;
- const push=t>=3&&t<7;
- const cameraTargetX=push?Math.sin((t-3)*.8)*.24:dodgeShot?Math.sin((t-7)*1.5)*.3:close?0:0;
- const shotZoom=close?8.65:push?9.9:dodgeShot?10.0:10.7;
- const shotHeight=close?3.0:2.95;
- camera.position.x=cameraTargetX+Math.sin(t*.42)*.07+impactShake;
- camera.position.y=shotHeight+Math.sin(t*.7)*.045+impactShake*.35;
+ const push=smoothstep(2.7,3.5,t)*(1-smoothstep(6.45,7.2,t));
+ const dodgeShot=smoothstep(6.7,7.45,t)*(1-smoothstep(10.55,11.35,t));
+ const close=smoothstep(10.7,11.5,t)*(1-smoothstep(14.25,15.35,t));
+ const finalPull=smoothstep(14.1,15.35,t);
+ const cameraTargetX=Math.sin((t-3)*.8)*.24*push+Math.sin((t-7)*1.5)*.3*dodgeShot;
+ const shotZoom=10.7-.8*push-.65*dodgeShot-2.05*close+.9*finalPull;
+ const shotHeight=2.95+.05*close+.025*push;
+ const orbitDrift=Math.sin(t*1.35)*.12*(push+dodgeShot*.7);
+ camera.position.x=cameraTargetX+orbitDrift+Math.sin(t*.42)*.035+impactShake;
+ camera.position.y=shotHeight+Math.sin(t*.7)*.035+impactShake*.35;
  camera.position.z=shotZoom;
- camera.fov=close?35:push?37:38;
+ camera.fov=38-push*1-dodgeShot*.5-close*3+finalPull*.2;
  camera.updateProjectionMatrix();
- camera.lookAt(cameraTargetX*.28,close?1.92:1.72,0);
- camera.rotation.z=(dodgeShot?Math.sin((t-7)*1.3)*.018:0)+impactShake*.12;
+ camera.lookAt(cameraTargetX*.28,1.72+close*.2,0);
+ camera.rotation.z=dodgeShot*Math.sin((t-7)*1.3)*.018+impactShake*.12;
  // Stylized speed streaks sweep across the frame during movement beats.
  const streakActive=(t>=3.35&&t<6.9)||(t>=8.05&&t<10.75);
  streaks.forEach((mesh,i)=>{
