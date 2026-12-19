@@ -36,6 +36,24 @@ const horizonGlow=new THREE.PointLight(0x557acb,22,13);horizonGlow.position.set(
 
 const grid=new THREE.GridHelper(24,24,0x4c5b78,0x303c55);grid.position.y=-.025;scene.add(grid);
 function mat(color,rough=.72,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
+ // Broken stone gate ruins give the duel a layered battlefield backdrop.
+ const ruinStone=mat(0x30394a,.98), ruinEdge=mat(0x475268,.92);
+ for(const side of [-1,1]){
+   const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.24,.39,3.55,7,3),ruinStone);
+   pillar.position.set(side*2.85,1.72,-2.9);
+   pillar.rotation.z=side*-.085;
+   pillar.castShadow=true;pillar.receiveShadow=true;scene.add(pillar);
+   const brokenCap=new THREE.Mesh(new THREE.ConeGeometry(.34,.52,7),ruinEdge);
+   brokenCap.position.set(side*2.82,3.47,-2.9);
+   brokenCap.rotation.z=side*.19;brokenCap.castShadow=true;scene.add(brokenCap);
+   const seam=new THREE.Mesh(new THREE.TorusGeometry(.29,.025,5,7),ruinEdge);
+   seam.position.set(side*2.85,1.15,-2.9);seam.rotation.x=Math.PI/2;seam.scale.set(1,.88,1);scene.add(seam);
+   for(let i=0;i<4;i++){
+     const debris=new THREE.Mesh(new THREE.DodecahedronGeometry(.12+((i+1)%2)*.07,0),i%2?ruinStone:ruinEdge);
+     debris.position.set(side*(2.2+i*.18),.06,-2.25+(i%2)*.35);
+     debris.rotation.set(i*.6,i*.8,i*.3);debris.scale.set(1.4,.7,1);debris.castShadow=true;scene.add(debris);
+   }
+ }
 const skin=mat(0xf0c29c), dark=mat(0x151723), orange=mat(0xf06a22), black=mat(0x171a25), gold=mat(0xd7b36c,.4,.55), red=mat(0x9e1831), white=mat(0xf1eee8), hairGold=mat(0xffd33d,.8), hairInk=mat(0x10121b), eyeRed=mat(0xc51e35,.35), eyeBlue=mat(0x397ec9,.3), inkLine=mat(0x392b2a);
 function box(parent,name,size,material,pos){const m=new THREE.Mesh(new THREE.BoxGeometry(...size),material);m.name=name;m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
 function sphere(parent,r,material,pos,scale=[1,1,1]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;parent.add(m);return m;}
