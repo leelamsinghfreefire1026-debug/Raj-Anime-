@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Naruto vs Itachi — 3D Cinematic</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <main class="app">
+    <header><div><span class="eyebrow">RAJ ANIME · 3D TEST SCENE</span><h1>NARUTO <i>VS</i> ITACHI</h1><p>Shippuden-inspired 3D cinematic prototype</p></div><span class="pill">PRE-ALPHA</span></header>
+    <section class="viewport"><canvas id="scene"></canvas><div class="hud"><span id="shot">SHOT 01 · FACE OFF</span><span id="clock">00:00</span></div><div class="hint" id="hint">A new clash begins…</div></section>
+    <section class="controls">
+      <button id="play" class="primary">▶ Play cinematic</button>
+      <button id="restart">↺ Restart</button>
+      <button id="record">● Record video</button>
+      <button id="download" disabled>↓ Download WebM</button>
+    </section>
+    <p class="note">Prototype uses procedural 3D character geometry. Final character likeness, detailed models, rigging and effects are still to be developed.</p>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
