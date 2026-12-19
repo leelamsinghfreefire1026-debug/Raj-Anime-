@@ -59,6 +59,23 @@ function makeCharacter(kind){
    box(body,'Akatsuki high collar',[.92,.24,.2],black,[0,2.28,-.05]);
    for(const side of [-1,1]){const tail=box(body,'headband cloth tail',[.12,.48,.08],dark,[side*.4,2.62,-.22]);tail.rotation.z=side*.2;}
  }
+ // Secondary hair silhouette pieces are grouped so they can sway with head motion.
+ const hairSway=new THREE.Group();hairSway.position.set(0,2.76,-.12);body.add(hairSway);
+ if(nar){
+   for(const side of [-1,1]){
+     const lock=new THREE.Mesh(new THREE.ConeGeometry(.105,.42,7),hairGold);
+     lock.position.set(side*.29,-.12,.03);lock.rotation.z=side*.72;hairSway.add(lock);
+   }
+ }else{
+   for(const side of [-1,1]){
+     const lock=new THREE.Mesh(new THREE.ConeGeometry(.09,.66,8),hairInk);
+     lock.position.set(side*.34,-.38,-.015);lock.rotation.z=side*.12;hairSway.add(lock);
+   }
+ }
+ // Rounded shoulder forms soften the blockout silhouette.
+ for(const side of [-1,1]){
+   sphere(body,.22,nar?orange:black,[side*.48,2.04,0],[1,.82,1]);
+ }
  const arms=[];
  for(const side of [-1,1]){
    const shoulder=new THREE.Group();shoulder.position.set(side*.55,2.08,0);body.add(shoulder);
@@ -75,6 +92,9 @@ function makeCharacter(kind){
    const knee=new THREE.Group();knee.position.y=-.58;hip.add(knee);
    limb(knee,legMat,.55,.16);
    box(knee,'shinobi sandal',[.32,.17,.48],dark,[0,-.61,.1]);
+   const toe=sphere(knee,.16,dark,[0,-.62,.28],[1,.55,1.35]);
+   const strap=box(knee,'sandal ankle strap',[.29,.055,.24],nar?orange:red,[0,-.52,.06]);
+   strap.rotation.z=side*.025;
    legs.push({hip,knee,side});
  }
  // Extra silhouette details: gloves, wrist wraps, ear pieces and costume seams.
@@ -106,7 +126,7 @@ function makeCharacter(kind){
  }else{
    box(body,'cloak inner collar',[.52,.09,.12],red,[0,2.19,.19]);
  }
- return {root,body,arms,legs,nar};
+ return {root,body,arms,legs,nar,hairSway};
 }
 const naruto=makeCharacter('naruto'),itachi=makeCharacter('itachi');
 naruto.root.position.set(-1.08,0,0);itachi.root.position.set(1.08,0,0);itachi.root.rotation.y=-.12;
@@ -151,7 +171,8 @@ let start=performance.now(),playing=false,elapsed=0,recording=false,recorder=nul
 const duration=18;
 const $=id=>document.getElementById(id);
 function pose(char,t,phase){
- const {body,arms,legs,nar}=char;
+ const {body,arms,legs,nar,hairSway}=char;
+ hairSway.rotation.z=Math.sin(t*3.4+(nar?0:1.1))*.045+(phase===2?Math.sin(t*8)*.035:0);
  const beat=Math.sin(t*9+(nar?0:Math.PI));
  const recoil=Math.sin(t*5+(nar?0:1.2));
  body.rotation.z=0;body.position.y=0;
