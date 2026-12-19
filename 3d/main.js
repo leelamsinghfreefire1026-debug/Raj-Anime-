@@ -293,6 +293,9 @@ function pose(char,t,phase){
  const rush=smoothstep(3,3.65,t)*(1-smoothstep(6.15,6.95,t));
  const dodge=smoothstep(6.85,7.55,t)*(1-smoothstep(8,8.55,t));
  const counter=smoothstep(7.85,8.55,t)*(1-smoothstep(10.15,10.95,t));
+ const windup=smoothstep(2.35,2.95,t)*(1-smoothstep(3.15,3.55,t));
+ const duck=smoothstep(6.65,7.15,t)*(1-smoothstep(7.65,8.2,t));
+ const recoil=smoothstep(12.65,12.82,t)*(1-smoothstep(13.12,13.55,t));
  const charge=smoothstep(10.85,11.75,t)*(1-smoothstep(12.2,12.75,t));
  const impact=smoothstep(12.25,12.8,t)*(1-smoothstep(13.35,14.05,t));
  const recover=smoothstep(13.65,15.2,t);
@@ -302,14 +305,27 @@ function pose(char,t,phase){
  arms.forEach(({shoulder,elbow,side,fore})=>{shoulder.rotation.set(0,0,side*.12);elbow.rotation.z=0;fore.rotation.z=0;});
  legs.forEach(({hip,knee,side})=>{hip.rotation.z=side*.025;knee.rotation.z=0;});
  const runCycle=Math.sin((t-3.15)*11);
+ // Anticipation, low evasive footwork and a brief recoil make each beat read clearly.
  body.rotation.z+=facing*(-.10*rush+.08*counter)+beat*.018*(rush+counter);
- body.position.y+=.025*Math.sin(t*3+(nar?0:1))+.07*rush+.045*counter-.035*dodge;
+ body.rotation.y+=facing*.16*windup-facing*.22*duck+facing*.12*recoil;
+ body.rotation.x+=-.08*windup+.13*duck-.1*recoil;
+ body.position.y+=.025*Math.sin(t*3+(nar?0:1))+.07*rush+.045*counter-.035*dodge-.105*duck-.055*recoil;
+ body.position.x+=facing*.045*windup-facing*.065*duck-facing*.035*recoil;
  arms.forEach(({shoulder,elbow,fore,side},i)=>{const swing=(i===0?1:-1)*runCycle*rush*.28;shoulder.rotation.z+=-side*.08+swing;elbow.rotation.z+=(-.25+Math.max(0,runCycle)*.3)*rush;fore.rotation.z+=swing*.45;});
  legs.forEach(({hip,knee},i)=>{hip.rotation.z+=(i===0?1:-1)*runCycle*rush*.32;knee.rotation.z+=(i===0?.24:.08)*rush*(.5+.5*Math.sin((t-3)*11));});
  body.rotation.z+=facing*.36*dodge;arms[0].shoulder.rotation.z+=-.82*dodge;arms[1].shoulder.rotation.z+=.54*dodge;arms[0].elbow.rotation.z+=-.52*dodge;arms[1].elbow.rotation.z+=.28*dodge;legs[0].hip.rotation.z+=.48*dodge;legs[0].knee.rotation.z+=.42*dodge;legs[1].hip.rotation.z-=.28*dodge;
+ // Duck under the incoming line, then drive back up into the counter.
+ arms[0].shoulder.rotation.z+=-.42*duck;arms[1].shoulder.rotation.z+=.72*duck;
+ arms[0].elbow.rotation.z+=-.38*duck;arms[1].elbow.rotation.z+=-.3*duck;
+ legs[0].hip.rotation.z+=.34*duck;legs[1].hip.rotation.z-=.3*duck;
+ legs[0].knee.rotation.z+=.48*duck;legs[1].knee.rotation.z+=.38*duck;
  body.rotation.z-=facing*.24*counter;body.position.y+=.045*counter*Math.sin(t*7);arms[0].shoulder.rotation.z+=-.96*counter;arms[1].shoulder.rotation.z+=.7*counter;arms[0].elbow.rotation.z+=-.62*counter;arms[1].elbow.rotation.z+=.4*counter;arms[0].fore.rotation.z+=.34*counter;arms[1].fore.rotation.z-=.24*counter;legs[0].hip.rotation.z+=-.42*counter;legs[1].hip.rotation.z+=.38*counter;legs[0].knee.rotation.z+=.3*counter;
  body.rotation.z+=facing*.2*charge;body.position.y+=.13*charge+.025*Math.sin(t*12)*charge;arms[0].shoulder.rotation.z+=-.95*charge;arms[1].shoulder.rotation.z+=-.88*charge;arms[0].elbow.rotation.z+=-.36*charge;arms[1].elbow.rotation.z+=.36*charge;legs[0].hip.rotation.z+=-.32*charge;legs[1].hip.rotation.z+=.34*charge;
  body.rotation.z+=facing*.14*impact;body.position.y-=.11*impact;arms.forEach(({shoulder,elbow,fore,side},i)=>{shoulder.rotation.z+=(-side*.34+(i===0?-.12:.12))*impact;elbow.rotation.z+=-.18*impact;fore.rotation.z+=.12*impact;});legs[0].hip.rotation.z+=.16*impact;legs[1].hip.rotation.z-=.14*impact;
+ // Tiny hit-stop-style recoil sells the energy collision without graphic contact.
+ arms[0].shoulder.rotation.z+=-.22*recoil;arms[1].shoulder.rotation.z+=.18*recoil;
+ arms[0].elbow.rotation.z+=.2*recoil;arms[1].elbow.rotation.z+=.16*recoil;
+ legs[0].hip.rotation.z-=.12*recoil;legs[1].hip.rotation.z+=.1*recoil;
  body.rotation.z*=1-.72*recover;body.position.y*=1-.82*recover;
  arms.forEach(({shoulder,elbow,fore,side})=>{shoulder.rotation.z=mix(shoulder.rotation.z,side*.12,recover);elbow.rotation.z=mix(elbow.rotation.z,0,recover);fore.rotation.z=mix(fore.rotation.z,0,recover);});
  legs.forEach(({hip,knee,side})=>{hip.rotation.z=mix(hip.rotation.z,side*.025,recover);knee.rotation.z=mix(knee.rotation.z,0,recover);});
