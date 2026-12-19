@@ -52,11 +52,23 @@ $('saveBtn').onclick=save;$('resetBtn').onclick=()=>{Object.assign(state,default
 $('fullscreenBtn').onclick=()=>{let el=$('.viewport-wrap');if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.()};
 
 function doAction(id,action,pressed=true){
- const f=fighters[id];if(!state.manual)return;
- if(action==='left'||action==='right'){if(pressed){f.x=clamp(f.x+(action==='left'?-24:24),120,1160);$('characterSelect').value=id;$('position').value=f.x;$('positionValue').value=Math.round(f.x)}}
- else if(pressed){f.pose=action==='punch'||action==='kick'?'attack':action==='block'?'ready':f.pose;f.expression='focused';}
- else {f.pose='ready';}
- if(action==='punch'&&pressed||action==='kick'&&pressed){state.impact=true;}
+ const f=fighters[id];if(!state.manual||roundOver)return;
+ if(action==='left'||action==='right'){
+  if(pressed){f.x=clamp(f.x+(action==='left'?-24:24),120,1160);$('characterSelect').value=id;$('position').value=f.x;$('positionValue').value=Math.round(f.x)}
+ }else if(pressed){
+  f.blocking=action==='block';
+  f.pose=action==='punch'||action==='kick'?'attack':'ready';
+  f.expression='focused';
+  if(action==='punch'||action==='kick'){
+   const targetId=id==='shin'?'rin':'shin',target=fighters[targetId],distance=Math.abs(f.x-target.x);
+   if(distance<=(action==='kick'?225:190)){
+    const damage=target.blocking?2:(action==='kick'?12:8);
+    health[targetId]=Math.max(0,health[targetId]-damage);
+    target.pose='hit';hitUntil[targetId]=performance.now()+300;
+    state.impact=true;if(health[targetId]<=0)roundOver=true;updateFightHUD();
+   }
+  }
+ }else{f.pose='ready';f.blocking=false;}
  if(state.active===id)syncUI();
 }
 document.querySelectorAll('[data-player][data-action]').forEach(btn=>{
