@@ -83,6 +83,20 @@ function makeCharacter(kind){
      sphere(cloud,.105,cmat,[0,0,0],[1.3,.72,.25]);sphere(cloud,.07,cmat,[-.08,.055,.01],[.8,.8,.25]);sphere(cloud,.07,cmat,[.08,.055,.01],[.8,.8,.25]);
    }
  }
+ if(!nar){
+   const capeShape=new THREE.Shape();
+   capeShape.moveTo(-.43,2.24);capeShape.lineTo(.43,2.24);
+   capeShape.lineTo(.72,.68);capeShape.quadraticCurveTo(0,.52,-.72,.68);
+   capeShape.closePath();
+   const capeGeo=new THREE.ExtrudeGeometry(capeShape,{depth:.075,bevelEnabled:true,bevelSegments:2,bevelSize:.025,bevelThickness:.025});
+   capeGeo.translate(0,0,-.31);
+   const cape=new THREE.Mesh(capeGeo,black);cape.name='Akatsuki flowing back cloak';
+   cape.castShadow=true;cape.receiveShadow=true;body.add(cape);
+   for(const side of [-1,1]){
+     const fold=box(body,'cloak back fold',[.045,1.12,.025],dark,[side*.39,1.47,-.225]);
+     fold.rotation.z=side*.08;
+   }
+ }
  const head=sphere(body,.39,skin,[0,2.55,0],[.84,1.08,.78]);
  // face / eyes toward camera
  for(const x of [-.14,.14]){
