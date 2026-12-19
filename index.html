@@ -49,6 +49,12 @@
           <select id="expressionSelect" class="studio-select"><option value="calm">Calm</option><option value="smile">Smile</option><option value="focused">Focused</option><option value="surprised">Surprised</option></select>
         </label>
       </section>
+      <section class="control-group keyframe-group"><h2>Keyframe Animation</h2>
+        <p class="hint">Pause, move the playhead, choose a pose, then add a keyframe.</p>
+        <label class="range-row"><span>Character position <output id="positionValue">630</output></span><input id="position" type="range" min="180" max="1100" value="630"></label>
+        <div class="keyframe-actions"><button id="addKeyframe" class="primary-btn">＋ Add keyframe</button><button id="prevKeyframe" class="secondary-btn">← Prev</button><button id="nextKeyframe" class="secondary-btn">Next →</button></div>
+        <div id="keyframeList" class="keyframe-list" aria-live="polite">No keyframes yet</div>
+      </section>
       <section class="character-card"><div class="character-avatar">忍</div><div><b>SHIN</b><small>Original character · Draft 01</small><span class="character-state">IDLE ANIMATION</span></div></section>
       <button id="resetBtn" class="reset-btn">Reset scene settings</button>
     </aside>
