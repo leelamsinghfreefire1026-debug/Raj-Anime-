@@ -20,7 +20,7 @@ const moon=new THREE.Mesh(new THREE.CircleGeometry(2.15,48),new THREE.MeshBasicM
 const horizonGlow=new THREE.PointLight(0x557acb,22,13);horizonGlow.position.set(0,2.5,-4);scene.add(horizonGlow);
 const grid=new THREE.GridHelper(24,24,0x4c5b78,0x303c55);grid.position.y=-.025;scene.add(grid);
 function mat(color,rough=.72,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
-const skin=mat(0xf0c29c), dark=mat(0x151723), orange=mat(0xf06a22), black=mat(0x171a25), gold=mat(0xd7b36c,.4,.55), red=mat(0x9e1831), white=mat(0xf1eee8);
+const skin=mat(0xf0c29c), dark=mat(0x151723), orange=mat(0xf06a22), black=mat(0x171a25), gold=mat(0xd7b36c,.4,.55), red=mat(0x9e1831), white=mat(0xf1eee8), hairGold=mat(0xffd33d,.8), hairInk=mat(0x10121b), eyeRed=mat(0xc51e35,.35);
 function box(parent,name,size,material,pos){const m=new THREE.Mesh(new THREE.BoxGeometry(...size),material);m.name=name;m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
 function sphere(parent,r,material,pos,scale=[1,1,1]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;parent.add(m);return m;}
 function limb(parent,material,len,r){const pivot=new THREE.Group();parent.add(pivot);const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.82,r,len,12),material);m.position.y=-len/2;m.castShadow=true;pivot.add(m);return pivot;}
@@ -29,7 +29,7 @@ function makeCharacter(kind){
  const body=new THREE.Group();root.add(body);
  const torsoMat=nar?orange:black, legMat=nar?dark:black, sleeveMat=nar?dark:black;
  box(body,kind+' torso',[.92,1.22,.48],torsoMat,[0,1.62,0]);
- if(nar){box(body,'jacket black panel',[.18,.92,.035],dark,[0,1.62,.253]);box(body,'collar',[.62,.17,.53],dark,[0,2.23,0]);}
+ if(nar){box(body,'jacket black panel',[.18,.92,.035],dark,[0,1.62,.253]);box(body,'collar',[.62,.17,.53],dark,[0,2.23,0]);box(body,'jacket zipper',[.035,.82,.025],gold,[0,1.67,.28]);box(body,'waist belt',[.94,.13,.51],dark,[0,1.08,0]);box(body,'belt buckle',[.19,.16,.04],gold,[0,1.08,.28]);box(body,'shoulder trim left',[.28,.07,.5],gold,[-.34,2.15,0]);box(body,'shoulder trim right',[.28,.07,.5],gold,[.34,2.15,0]);}
  else {
    const cloak=box(body,'Akatsuki cloak',[1.14,1.48,.58],black,[0,1.58,0]);cloak.scale.x=1.08;
    // red cloud emblems, simplified raised cloud motifs
@@ -39,22 +39,25 @@ function makeCharacter(kind){
  }
  const head=sphere(body,.39,skin,[0,2.55,0],[.84,1.08,.78]);
  // face / eyes toward camera
- for(const x of [-.14,.14]){sphere(body,.045,white,[x,2.59,.294],[1,.7,.35]);sphere(body,.021,dark,[x,2.59,.326],[1,1,.5]);}
+ for(const x of [-.14,.14]){sphere(body,.05,white,[x,2.59,.294],[1,.7,.35]);sphere(body,.022,nar?dark:eyeRed,[x,2.59,.326],[1,1,.5]);box(body,'eyebrow',[.12,.025,.025],dark,[x,2.68,.31]);}
+ if(!nar){for(const x of [-.14,.14]){const line=box(body,'under-eye detail',[.12,.018,.018],red,[x,2.49,.302]);line.rotation.z=x<0?-.12:.12;}}
  box(body,'nose',[.07,.12,.09],skin,[0,2.48,.34]);
  box(body,'headband',[.77,.16,.69],nar?dark:dark,[0,2.82,0]);
  const plate=box(body,'forehead metal plate',[.32,.19,.035],gold,[0,2.82,.355]);
  // Leaf swirl mark or slash etched impression
  const mark=box(body,'headband mark',[.16,.025,.012],dark,[0,2.82,.378]);mark.rotation.z=-.16;
+ const plateLine=box(body,'plate engraving',[.19,.012,.014],white,[0,2.77,.38]);
  if(nar){
    // swept blond spikes
-   const hair=mat(0xffd33d,.8);
-   sphere(body,.36,hair,[0,2.84,-.02],[1.08,.62,.95]);
-   for(let i=0;i<9;i++){const a=(i/9)*Math.PI*2;const spike=new THREE.Mesh(new THREE.ConeGeometry(.115,.48,7),hair);spike.position.set(Math.cos(a)*.25,3.02+Math.sin(i*2)*.06,Math.sin(a)*.22);spike.rotation.z=-Math.cos(a)*.65;spike.rotation.x=Math.sin(a)*.55;body.add(spike);}
-   for(const x of [-1,1]){const whisk=sphere(body,.035,dark,[x*.22,2.43,.30],[1,.5,.4]);}
+   sphere(body,.36,hairGold,[0,2.84,-.02],[1.08,.62,.95]);
+   for(let i=0;i<9;i++){const a=(i/9)*Math.PI*2;const spike=new THREE.Mesh(new THREE.ConeGeometry(.115,.48,7),hairGold);spike.position.set(Math.cos(a)*.25,3.02+Math.sin(i*2)*.06,Math.sin(a)*.22);spike.rotation.z=-Math.cos(a)*.65;spike.rotation.x=Math.sin(a)*.55;body.add(spike);}
+   for(const x of [-1,1]){for(let j=0;j<3;j++){const whisk=box(body,'whisker mark',[.13,.018,.018],dark,[x*.22,2.49-j*.075,.304]);whisk.rotation.z=x<0?-.12:.12;}}
  }else{
-   const hair=mat(0x10121b);
-   sphere(body,.38,hair,[0,2.85,-.09],[1.1,.85,1.05]);
-   for(const x of [-.29,.29]){const strand=box(body,'long hair strand',[.13,.88,.14],hair,[x,2.3,-.02]);strand.rotation.z=x<0?-.08:.08;}
+   sphere(body,.38,hairInk,[0,2.85,-.09],[1.1,.85,1.05]);
+   for(const x of [-.29,.29]){const strand=box(body,'long hair strand',[.13,.88,.14],hairInk,[x,2.3,-.02]);strand.rotation.z=x<0?-.08:.08;}
+   for(const x of [-.2,0,.2]){const bang=new THREE.Mesh(new THREE.ConeGeometry(.105,.48,8),hairInk);bang.position.set(x,2.62,.19);bang.rotation.x=-.22;bang.rotation.z=x*.55;body.add(bang);}
+   box(body,'Akatsuki high collar',[.92,.24,.2],black,[0,2.28,-.05]);
+   for(const side of [-1,1]){const tail=box(body,'headband cloth tail',[.12,.48,.08],dark,[side*.4,2.62,-.22]);tail.rotation.z=side*.2;}
  }
  const arms=[];
  for(const side of [-1,1]){
@@ -88,13 +91,15 @@ const duration=18;
 const $=id=>document.getElementById(id);
 function pose(char,t,phase){
  const {body,arms,legs,nar}=char;
+ const beat=Math.sin(t*9+(nar?0:Math.PI));
+ const recoil=Math.sin(t*5+(nar?0:1.2));
  body.rotation.z=0;body.position.y=0;
  arms.forEach(({shoulder,elbow,side})=>{shoulder.rotation.set(0,0,side*.18);elbow.rotation.z=0;});
  legs.forEach(({hip,knee,side})=>{hip.rotation.z=side*.04;knee.rotation.z=0;});
  if(phase===0){body.position.y=Math.sin(t*3+(nar?0:1))*.035;arms.forEach(({shoulder,side})=>shoulder.rotation.z=side*.12+Math.sin(t*2)*.04);}
- if(phase===1){body.rotation.z=nar?-.22:.22;arms[0].shoulder.rotation.z=-.95;arms[1].shoulder.rotation.z=.85;arms[0].elbow.rotation.z=-.6;arms[1].elbow.rotation.z=.45;}
- if(phase===2){body.rotation.z=nar?.48:-.48;body.position.y=.12;arms.forEach(({shoulder,side})=>shoulder.rotation.z=-side*1.15);legs[0].hip.rotation.z=.65;legs[1].hip.rotation.z=-.45;}
- if(phase===3){body.position.y=.18;body.rotation.z=nar?-.6:.6;arms.forEach(({shoulder,side})=>shoulder.rotation.z=side*.2-1.25);legs[0].hip.rotation.z=-.6;legs[1].hip.rotation.z=.7;}
+ if(phase===1){body.rotation.z=(nar?-.2:.2)+beat*.08;body.position.y=Math.abs(beat)*.08;arms[0].shoulder.rotation.z=-.9+beat*.28;arms[1].shoulder.rotation.z=.78-beat*.22;arms[0].elbow.rotation.z=-.62+Math.max(0,beat)*.25;arms[1].elbow.rotation.z=.5-Math.max(0,-beat)*.25;legs[0].hip.rotation.z=.18+beat*.12;legs[1].hip.rotation.z=-.16-beat*.12;}
+ if(phase===2){body.rotation.z=(nar?.42:-.42)+recoil*.12;body.position.y=.1+Math.abs(recoil)*.08;arms.forEach(({shoulder,side},i)=>{shoulder.rotation.z=-side*(i===0?1.05:.78)+recoil*.12;});arms[0].elbow.rotation.z=-.55;arms[1].elbow.rotation.z=.38;legs[0].hip.rotation.z=.58+recoil*.1;legs[1].hip.rotation.z=-.42-recoil*.1;legs[0].knee.rotation.z=.3;}
+ if(phase===3){const charge=Math.sin((t-11)*Math.PI/4);body.position.y=.12+Math.max(0,charge)*.28;body.rotation.z=(nar?-.34:.34)+charge*.12;arms.forEach(({shoulder,side},i)=>{shoulder.rotation.z=side*.18-(i===0?1.08:.9)+charge*.2;});arms[0].elbow.rotation.z=-.35;arms[1].elbow.rotation.z=.35;legs[0].hip.rotation.z=-.48;legs[1].hip.rotation.z=.55;}
 }
 function update(t){
  elapsed=t;
@@ -104,13 +109,16 @@ function update(t){
  $('shot').textContent=names[idx];$('clock').textContent='00:'+String(Math.floor(t)).padStart(2,'0');
  $('hint').textContent=['Two shinobi face each other…','A rapid exchange of strikes!','A sharp dodge and counter!','Energy erupts between them!','The battlefield falls silent.'][idx];
  pose(naruto,t,phase);pose(itachi,t,phase);
- const approach=t<3?0:t<7?Math.sin((t-3)/4*Math.PI)*.62:t<11?.16:t<15?.12:0;
- naruto.root.position.x=-1.08+approach;itachi.root.position.x=1.08-approach;
+ const approach=t<3?0:t<7?Math.sin((t-3)/4*Math.PI)*.62:t<11?.16+Math.sin((t-7)*Math.PI/2)*.18:t<15?.12:0;
+ const dodge=t>=7&&t<11?Math.sin((t-7)*Math.PI/2)*.22:0;
+ naruto.root.position.x=-1.08+approach-dodge;itachi.root.position.x=1.08-approach+dodge;
+ naruto.root.position.z=t>=7&&t<11?Math.sin((t-7)*Math.PI/2)*.42:0;itachi.root.position.z=t>=7&&t<11?-Math.sin((t-7)*Math.PI/2)*.3:0;
  naruto.root.rotation.y=t>3&&t<11?.12:0;itachi.root.rotation.y=t>3&&t<11?-.12:-.12;
  naruto.root.rotation.z=t>6&&t<11?Math.sin(t*5)*.035:0;itachi.root.rotation.z=t>6&&t<11?-Math.sin(t*5)*.035:0;
  camera.position.x=Math.sin(t*.42)*.16;camera.position.y=3.25+Math.sin(t*.7)*.07;camera.position.z=10.7-(t>6&&t<15?.38:0);camera.lookAt(0,1.72,0);
  narAura.position.x=naruto.root.position.x;itaAura.position.x=itachi.root.position.x;narAura.material.opacity=.12+Math.sin(t*5)*.07;itaAura.material.opacity=.1+Math.sin(t*4.4+1)*.07;narAura.scale.setScalar(1+Math.sin(t*4)*.06);itaAura.scale.setScalar(1+Math.sin(t*4+1)*.06);
- if((t>6.8&&t<7.1||t>10.8&&t<11.1||t>14.7&&t<15)&&t-lastBurst>2){burst(t>10?0x65a8ff:0xffa34d,32);lastBurst=t;}
+ if((t>6.8&&t<7.1||t>10.8&&t<11.1||t>14.7&&t<15)&&t-lastBurst>2){burst(t>10?0x65a8ff:0xffa34d,44);lastBurst=t;}
+ if(t>=11&&t<15){narAura.scale.setScalar(1.1+Math.sin(t*8)*.16);itaAura.scale.setScalar(1.1+Math.sin(t*8+1)*.16);}
  particles.children.forEach(p=>{p.position.add(p.userData.v);p.userData.life-=.018;p.scale.multiplyScalar(.985);p.material.opacity=Math.max(0,p.userData.life);if(p.userData.life<=0)particles.remove(p);});
 }
 function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
