@@ -20,7 +20,7 @@ const moon=new THREE.Mesh(new THREE.CircleGeometry(2.15,48),new THREE.MeshBasicM
 const horizonGlow=new THREE.PointLight(0x557acb,22,13);horizonGlow.position.set(0,2.5,-4);scene.add(horizonGlow);
 const grid=new THREE.GridHelper(24,24,0x4c5b78,0x303c55);grid.position.y=-.025;scene.add(grid);
 function mat(color,rough=.72,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
-const skin=mat(0xf0c29c), dark=mat(0x151723), orange=mat(0xf06a22), black=mat(0x171a25), gold=mat(0xd7b36c,.4,.55), red=mat(0x9e1831), white=mat(0xf1eee8), hairGold=mat(0xffd33d,.8), hairInk=mat(0x10121b), eyeRed=mat(0xc51e35,.35);
+const skin=mat(0xf0c29c), dark=mat(0x151723), orange=mat(0xf06a22), black=mat(0x171a25), gold=mat(0xd7b36c,.4,.55), red=mat(0x9e1831), white=mat(0xf1eee8), hairGold=mat(0xffd33d,.8), hairInk=mat(0x10121b), eyeRed=mat(0xc51e35,.35), eyeBlue=mat(0x397ec9,.3), inkLine=mat(0x392b2a);
 function box(parent,name,size,material,pos){const m=new THREE.Mesh(new THREE.BoxGeometry(...size),material);m.name=name;m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
 function sphere(parent,r,material,pos,scale=[1,1,1]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;parent.add(m);return m;}
 function limb(parent,material,len,r){const pivot=new THREE.Group();parent.add(pivot);const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.82,r,len,12),material);m.position.y=-len/2;m.castShadow=true;pivot.add(m);return pivot;}
@@ -28,10 +28,17 @@ function makeCharacter(kind){
  const nar=kind==='naruto', root=new THREE.Group();scene.add(root);
  const body=new THREE.Group();root.add(body);
  const torsoMat=nar?orange:black, legMat=nar?dark:black, sleeveMat=nar?dark:black;
- box(body,kind+' torso',[.92,1.22,.48],torsoMat,[0,1.62,0]);
+ // Phase 12: sculpted, tapered torso silhouettes replace the plain box blockout.
+ const torsoShape=new THREE.Shape();
+ if(nar){torsoShape.moveTo(-.42,.58);torsoShape.lineTo(.42,.58);torsoShape.lineTo(.48,-.43);torsoShape.lineTo(.34,-.61);torsoShape.lineTo(-.34,-.61);torsoShape.lineTo(-.48,-.43);}
+ else{torsoShape.moveTo(-.48,.68);torsoShape.lineTo(.48,.68);torsoShape.lineTo(.58,-.35);torsoShape.lineTo(.43,-.72);torsoShape.lineTo(-.43,-.72);torsoShape.lineTo(-.58,-.35);}
+ torsoShape.closePath();
+ const torsoGeo=new THREE.ExtrudeGeometry(torsoShape,{depth:.42,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.045,bevelThickness:.035});
+ torsoGeo.translate(0,1.62,-.21);
+ const torsoMesh=new THREE.Mesh(torsoGeo,torsoMat);torsoMesh.name=kind+' sculpted torso';torsoMesh.castShadow=true;torsoMesh.receiveShadow=true;body.add(torsoMesh);
  if(nar){box(body,'jacket black panel',[.18,.92,.035],dark,[0,1.62,.253]);box(body,'collar',[.62,.17,.53],dark,[0,2.23,0]);box(body,'jacket zipper',[.035,.82,.025],gold,[0,1.67,.28]);box(body,'waist belt',[.94,.13,.51],dark,[0,1.08,0]);box(body,'belt buckle',[.19,.16,.04],gold,[0,1.08,.28]);box(body,'shoulder trim left',[.28,.07,.5],gold,[-.34,2.15,0]);box(body,'shoulder trim right',[.28,.07,.5],gold,[.34,2.15,0]);}
  else {
-   const cloak=box(body,'Akatsuki cloak',[1.14,1.48,.58],black,[0,1.58,0]);cloak.scale.x=1.08;
+   const cloak=box(body,'Akatsuki cloak underlayer',[1.08,1.42,.46],black,[0,1.58,0]);cloak.scale.x=1.04;
    // red cloud emblems, simplified raised cloud motifs
    for(const x of [-.29,.29]){const cloud=new THREE.Group();cloud.position.set(x,1.75,.306);body.add(cloud);const cmat=mat(0xc52642,.55);
      sphere(cloud,.105,cmat,[0,0,0],[1.3,.72,.25]);sphere(cloud,.07,cmat,[-.08,.055,.01],[.8,.8,.25]);sphere(cloud,.07,cmat,[.08,.055,.01],[.8,.8,.25]);
@@ -39,7 +46,15 @@ function makeCharacter(kind){
  }
  const head=sphere(body,.39,skin,[0,2.55,0],[.84,1.08,.78]);
  // face / eyes toward camera
- for(const x of [-.14,.14]){sphere(body,.05,white,[x,2.59,.294],[1,.7,.35]);sphere(body,.022,nar?dark:eyeRed,[x,2.59,.326],[1,1,.5]);box(body,'eyebrow',[.12,.025,.025],dark,[x,2.68,.31]);}
+ for(const x of [-.14,.14]){
+   sphere(body,.052,white,[x,2.59,.294],[1,.72,.38]);
+   sphere(body,.027,nar?eyeBlue:eyeRed,[x,2.59,.326],[1,.92,.55]);
+   sphere(body,.012,dark,[x,2.59,.342],[1,1,.55]);
+   sphere(body,.008,white,[x-.008,2.601,.35],[1,1,.45]);
+   const brow=box(body,'eyebrow',[.14,.032,.028],nar?hairGold:dark,[x,2.69,.31]);brow.rotation.z=x<0?-.06:.06;
+   const lid=box(body,'upper eyelid',[.13,.018,.02],dark,[x,2.635,.315]);lid.rotation.z=x<0?-.08:.08;
+   if(!nar){for(let k=0;k<3;k++){const tomoe=sphere(body,.008,dark,[x+.022*Math.cos(k*2.1),2.59+.022*Math.sin(k*2.1),.352],[1,1,.6]);}}
+ }
  if(!nar){for(const x of [-.14,.14]){const line=box(body,'under-eye detail',[.12,.018,.018],red,[x,2.49,.302]);line.rotation.z=x<0?-.12:.12;}}
  box(body,'nose',[.07,.12,.09],skin,[0,2.48,.34]);
  box(body,'headband',[.77,.16,.69],nar?dark:dark,[0,2.82,0]);
@@ -116,6 +131,12 @@ function makeCharacter(kind){
    }else{
      box(body,'cloak front trim',[.035,.95,.025],red,[side*.48,1.55,.29]);
    }
+ }
+ // Neck, cheek and layered collar forms give the head-to-body connection more volume.
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.25,12),skin);neck.position.set(0,2.25,0);neck.castShadow=true;body.add(neck);
+ for(const side of [-1,1]){
+   sphere(body,.105,skin,[side*.285,2.48,.12],[.72,.9,.55]);
+   if(nar){const cheek=sphere(body,.095,skin,[side*.205,2.43,.255],[1,.62,.35]);}
  }
  // Small facial features and layered costume accents improve the front-facing read.
  const mouth=box(body,'mouth',[.105,.018,.018],dark,[0,2.36,.325]);
