@@ -1,65 +1,16 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#090d18">
-  <title>RAJ ANIME ENGINE</title>
-  <link rel="stylesheet" href="style.css">
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#090d18"><title>RAJ ANIME ENGINE · CINEMATIC STUDIO</title><link rel="stylesheet" href="style.css"></head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./"><span class="brand-mark">RA</span><span>RAJ <b>ANIME ENGINE</b><small>2.5D SCENE STUDIO · PROTOTYPE 001</small></span></a>
-    <div class="top-actions"><span class="live-dot">ENGINE READY</span><button id="fullscreenBtn" class="icon-btn" title="Fullscreen">⛶</button></div>
-  </header>
-
-  <main class="workspace">
-    <section class="stage-panel">
-      <div class="stage-heading"><div><span class="eyebrow">LIVE VIEWPORT</span><h1>Rooftop at Dusk</h1></div><span class="scene-tag">SCENE 01 / TEST</span></div>
-      <div class="viewport-wrap">
-        <canvas id="scene" aria-label="Animated original anime scene"></canvas>
-        <div class="viewport-hud"><span>CAM 01</span><span id="fps">60 FPS TARGET</span><span>16:9</span></div>
-      </div>
-      <div class="transport">
-        <div class="transport-left"><button id="playBtn" class="primary-btn">Ⅱ Pause</button><button id="restartBtn" class="secondary-btn">↺ Restart</button></div>
-        <div class="timeline"><div class="timeline-label"><span>SCENE TIMELINE</span><span id="timeLabel">00:00</span></div><input id="scrub" type="range" min="0" max="100" value="0"></div>
-      </div>
-    </section>
-
-    <aside class="controls-panel">
-      <div class="panel-title"><span class="eyebrow">SCENE CONTROLS</span><span class="status-pill">● ACTIVE</span></div>
-      <section class="control-group"><h2>Animation</h2>
-        <label class="switch-row">Character movement <input id="motionToggle" type="checkbox" checked><span class="switch"></span></label>
-        <label class="switch-row">Wind &amp; particles <input id="fxToggle" type="checkbox" checked><span class="switch"></span></label>
-        <label class="switch-row">Camera drift <input id="cameraToggle" type="checkbox" checked><span class="switch"></span></label>
-      </section>
-      <section class="control-group"><h2>Camera</h2>
-        <label class="range-row"><span>Zoom <output id="zoomValue">100%</output></span><input id="zoom" type="range" min="85" max="125" value="100"></label>
-        <label class="range-row"><span>Camera movement <output id="cameraValue">50%</output></span><input id="cameraStrength" type="range" min="0" max="100" value="50"></label>
-      </section>
-      <section class="control-group"><h2>Atmosphere</h2>
-        <label class="range-row"><span>Wind strength <output id="windValue">55%</output></span><input id="wind" type="range" min="0" max="100" value="55"></label>
-        <label class="range-row"><span>Glow <output id="glowValue">45%</output></span><input id="glow" type="range" min="0" max="100" value="45"></label>
-      </section>
-      <section class="control-group"><h2>Character Studio</h2>
-        <label class="range-row">Pose
-          <select id="poseSelect" class="studio-select"><option value="idle">Idle</option><option value="ready">Ready stance</option><option value="power">Power stance</option></select>
-        </label>
-        <label class="range-row">Expression
-          <select id="expressionSelect" class="studio-select"><option value="calm">Calm</option><option value="smile">Smile</option><option value="focused">Focused</option><option value="surprised">Surprised</option></select>
-        </label>
-      </section>
-      <section class="control-group keyframe-group"><h2>Keyframe Animation</h2>
-        <p class="hint">Pause, move the playhead, choose a pose, then add a keyframe.</p>
-        <label class="range-row"><span>Character position <output id="positionValue">630</output></span><input id="position" type="range" min="180" max="1100" value="630"></label>
-        <div class="keyframe-actions"><button id="addKeyframe" class="primary-btn">＋ Add keyframe</button><button id="prevKeyframe" class="secondary-btn">← Prev</button><button id="nextKeyframe" class="secondary-btn">Next →</button></div>
-        <div id="keyframeList" class="keyframe-list" aria-live="polite">No keyframes yet</div>
-      </section>
-      <section class="character-card"><div class="character-avatar">忍</div><div><b>SHIN</b><small>Original character · Draft 01</small><span class="character-state">IDLE ANIMATION</span></div></section>
-      <button id="resetBtn" class="reset-btn">Reset scene settings</button>
-    </aside>
-  </main>
-  <footer><span>RAJ ANIME ENGINE</span><span>BUILT FOR ORIGINAL STORIES · RUNS IN YOUR BROWSER</span></footer>
-  <script src="script.js"></script>
-</body>
-</html>
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">RA</span><span>RAJ <b>ANIME ENGINE</b><small>CINEMATIC ANIMATION STUDIO · PROTOTYPE 003</small></span></a><div class="top-actions"><span class="live-dot">● ENGINE READY</span><button id="fullscreenBtn" class="icon-btn" title="Fullscreen">⛶</button></div></header>
+<main class="workspace">
+<section class="stage-panel"><div class="stage-heading"><div><span class="eyebrow">LIVE CINEMATIC VIEWPORT</span><h1 id="sceneTitle">Rooftop Duel</h1></div><span class="scene-tag" id="sceneTag">SCENE 01 / FIGHT</span></div>
+<div class="viewport-wrap"><canvas id="scene" aria-label="Original anime-inspired cinematic fight animation"></canvas><div class="viewport-hud"><span id="cameraLabel">CAM 01 · WIDE</span><span id="fps">60 FPS TARGET</span><span>16:9</span></div><div class="shot-caption" id="shotCaption">TWO RIVALS. ONE DESTINY.</div></div>
+<div class="transport"><div class="transport-left"><button id="playBtn" class="primary-btn">Ⅱ Pause</button><button id="restartBtn" class="secondary-btn">↺ Restart</button></div><div class="timeline"><div class="timeline-label"><span>FIGHT TIMELINE</span><span id="timeLabel">00:00</span></div><input id="scrub" type="range" min="0" max="100" value="0"></div></div>
+</section>
+<aside class="controls-panel"><div class="panel-title"><span class="eyebrow">DIRECTOR CONSOLE</span><span class="status-pill">● READY</span></div>
+<section class="control-group"><h2>Scene &amp; sequence</h2><label class="range-row">Environment<select id="sceneSelect" class="studio-select"><option value="rooftop">Rooftop · Dusk</option><option value="forest">Forest · Dawn</option><option value="arena">Moonlit Arena</option></select></label><label class="switch-row">Cinematic fight sequence<input id="fightToggle" type="checkbox" checked><span class="switch"></span></label><label class="switch-row">Impact effects<input id="impactToggle" type="checkbox" checked><span class="switch"></span></label><label class="switch-row">Wind &amp; particles<input id="fxToggle" type="checkbox" checked><span class="switch"></span></label></section>
+<section class="control-group"><h2>Character director</h2><label class="range-row">Selected character<select id="characterSelect" class="studio-select"><option value="shin">SHIN · Amber</option><option value="rin">RIN · Azure</option></select></label><div class="selected-card" id="selectedCard"><span class="avatar shin-avatar">忍</span><span><b>SHIN</b><small>Amber fighter · Original design</small></span></div><label class="range-row">Pose<select id="poseSelect" class="studio-select"><option value="idle">Idle</option><option value="ready">Guard stance</option><option value="attack">Strike</option><option value="power">Power stance</option><option value="hit">Recoil</option></select></label><label class="range-row">Expression<select id="expressionSelect" class="studio-select"><option value="calm">Calm</option><option value="smile">Confident</option><option value="focused">Focused</option><option value="surprised">Surprised</option></select></label><label class="range-row"><span>Stage position <output id="positionValue">420</output></span><input id="position" type="range" min="120" max="1160" value="420"></label></section>
+<section class="control-group"><h2>Keyframe animation</h2><p class="hint">Select a fighter, set a time and pose, then add a keyframe. Each fighter keeps separate keyframes.</p><div class="keyframe-actions"><button id="addKeyframe" class="primary-btn">＋ Add</button><button id="prevKeyframe" class="secondary-btn">← Prev</button><button id="nextKeyframe" class="secondary-btn">Next →</button></div><div id="keyframeList" class="keyframe-list">No keyframes yet</div></section>
+<section class="control-group"><h2>Camera &amp; effects</h2><label class="range-row"><span>Zoom <output id="zoomValue">100%</output></span><input id="zoom" type="range" min="85" max="125" value="100"></label><label class="range-row"><span>Camera shake <output id="shakeValue">35%</output></span><input id="shake" type="range" min="0" max="100" value="35"></label><label class="range-row"><span>Glow <output id="glowValue">55%</output></span><input id="glow" type="range" min="0" max="100" value="55"></label></section>
+<div class="keyframe-actions bottom-actions"><button id="saveBtn" class="primary-btn">Save project</button><button id="resetBtn" class="secondary-btn">Reset</button></div><p class="save-note" id="saveNote">Project autosaves in this browser.</p>
+</aside></main><footer><span>RAJ ANIME ENGINE</span><span>ORIGINAL CHARACTERS · CINEMATIC FIGHT PROTOTYPE</span></footer><script src="script.js"></script></body></html>
