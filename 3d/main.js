@@ -81,6 +81,24 @@ function makeCharacter(kind){
 }
 const naruto=makeCharacter('naruto'),itachi=makeCharacter('itachi');
 naruto.root.position.set(-1.08,0,0);itachi.root.position.set(1.08,0,0);itachi.root.rotation.y=-.12;
+// Chakra clash props: glowing Rasengan-like sphere versus a stylized fireball.
+function energyBall(color, emissive, radius){
+ const group=new THREE.Group();
+ const core=new THREE.Mesh(new THREE.SphereGeometry(radius,32,24),new THREE.MeshStandardMaterial({color,emissive,emissiveIntensity:2.4,roughness:.22,metalness:.05}));
+ group.add(core);
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(radius*1.32,.025,8,64),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.82}));
+ halo.rotation.x=Math.PI/2;group.add(halo);
+ const halo2=new THREE.Mesh(new THREE.TorusGeometry(radius*1.55,.014,8,64),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.55}));
+ halo2.rotation.y=Math.PI/2;group.add(halo2);
+ const light=new THREE.PointLight(color,0,5);group.add(light);
+ group.userData={core,halo,halo2,light};scene.add(group);return group;
+}
+const rasengan=energyBall(0x53baff,0x147dff,.28);
+const fireball=energyBall(0xff7a28,0xff3b08,.31);
+const clashFlash=new THREE.Mesh(new THREE.SphereGeometry(.62,24,20),new THREE.MeshBasicMaterial({color:0xffe5a3,transparent:true,opacity:0,depthWrite:false}));
+scene.add(clashFlash);
+const shockwave=new THREE.Mesh(new THREE.TorusGeometry(.55,.035,8,64),new THREE.MeshBasicMaterial({color:0xffd18a,transparent:true,opacity:0}));
+shockwave.rotation.x=Math.PI/2;scene.add(shockwave);
 const particles=new THREE.Group();scene.add(particles);
 const auraMats=[new THREE.MeshBasicMaterial({color:0xff8a35,transparent:true,opacity:.22,side:THREE.DoubleSide}),new THREE.MeshBasicMaterial({color:0x4f9dff,transparent:true,opacity:.2,side:THREE.DoubleSide})];
 function makeAura(colorMat){const ring=new THREE.Mesh(new THREE.TorusGeometry(.88,.035,8,48),colorMat);ring.rotation.x=Math.PI/2;ring.position.y=.08;scene.add(ring);return ring;}
@@ -107,7 +125,7 @@ function update(t){
  const names=['SHOT 01 · FACE OFF','SHOT 02 · FIRST CLASH','SHOT 03 · DODGE & COUNTER','SHOT 04 · CHAKRA IMPACT','SHOT 05 · FINAL STAND'];
  const idx=t<3?0:t<7?1:t<11?2:t<15?3:4;
  $('shot').textContent=names[idx];$('clock').textContent='00:'+String(Math.floor(t)).padStart(2,'0');
- $('hint').textContent=['Two shinobi face each other…','A rapid exchange of strikes!','A sharp dodge and counter!','Energy erupts between them!','The battlefield falls silent.'][idx];
+ $('hint').textContent=['Two shinobi face each other…','A rapid exchange of strikes!','A sharp dodge and counter!','Blue chakra and blazing fire collide in a burst!','The battlefield falls silent.'][idx];
  pose(naruto,t,phase);pose(itachi,t,phase);
  const approach=t<3?0:t<7?Math.sin((t-3)/4*Math.PI)*.62:t<11?.16+Math.sin((t-7)*Math.PI/2)*.18:t<15?.12:0;
  const dodge=t>=7&&t<11?Math.sin((t-7)*Math.PI/2)*.22:0;
@@ -115,7 +133,43 @@ function update(t){
  naruto.root.position.z=t>=7&&t<11?Math.sin((t-7)*Math.PI/2)*.42:0;itachi.root.position.z=t>=7&&t<11?-Math.sin((t-7)*Math.PI/2)*.3:0;
  naruto.root.rotation.y=t>3&&t<11?.12:0;itachi.root.rotation.y=t>3&&t<11?-.12:-.12;
  naruto.root.rotation.z=t>6&&t<11?Math.sin(t*5)*.035:0;itachi.root.rotation.z=t>6&&t<11?-Math.sin(t*5)*.035:0;
- camera.position.x=Math.sin(t*.42)*.16;camera.position.y=3.25+Math.sin(t*.7)*.07;camera.position.z=10.7-(t>6&&t<15?.38:0);camera.lookAt(0,1.72,0);
+ // Short cinematic reframes: wide face-off, moving clash, close energy impact, final two-shot.
+ const shake=t>11&&t<15?Math.sin(t*34)*.045:0;
+ const close=t>=11&&t<15;
+ const cameraTargetX=t<3?0:t<7?Math.sin((t-3)*.7)*.12:t<11?Math.sin(t*1.1)*.2:0;
+ camera.position.x=cameraTargetX+Math.sin(t*.42)*.09+shake;
+ camera.position.y=(close?3.02:3.25)+Math.sin(t*.7)*.055+shake*.4;
+ camera.position.z=close?9.15:(t>6&&t<11?10.1:10.7);
+ camera.lookAt(0,close?1.95:1.72,0);
+ // The two energies build, meet, and burst without showing graphic impact.
+ const charge=Math.max(0,Math.min(1,(t-11)/1.1));
+ const fade=Math.max(0,1-(t-14.35)/.65);
+ const active= t>=11&&t<=15;
+ rasengan.visible=active;fireball.visible=active;clashFlash.visible=active;shockwave.visible=active;
+ if(active){
+   const pulse=1+Math.sin(t*18)*.09;
+   const meet=Math.min(1,Math.max(0,(t-12.2)/1.1));
+   rasengan.position.set(-.56+meet*.48,1.92+Math.sin(t*8)*.055,.48);
+   fireball.position.set(.56-meet*.48,1.92+Math.cos(t*7)*.055,.48);
+   rasengan.scale.setScalar((.45+charge*.72)*pulse);
+   fireball.scale.setScalar((.42+charge*.76)*pulse);
+   rasengan.userData.light.intensity=2+charge*8;
+   fireball.userData.light.intensity=2+charge*8;
+   rasengan.userData.halo.rotation.z=t*2.7;
+   fireball.userData.halo.rotation.z=-t*2.2;
+   rasengan.userData.halo2.rotation.x=t*2.1;
+   fireball.userData.halo2.rotation.y=t*2.4;
+   const impact=Math.max(0,Math.sin((t-12.8)*Math.PI*1.35));
+   clashFlash.position.set(0,1.92,.52);
+   clashFlash.scale.setScalar(.3+impact*1.35);
+   clashFlash.material.opacity=impact*.48*fade;
+   shockwave.position.set(0,1.92,.45);
+   shockwave.scale.setScalar(.5+impact*2.3);
+   shockwave.material.opacity=impact*.68*fade;
+ }else{
+   rasengan.userData.light.intensity=0;fireball.userData.light.intensity=0;
+   clashFlash.material.opacity=0;shockwave.material.opacity=0;
+ }
  narAura.position.x=naruto.root.position.x;itaAura.position.x=itachi.root.position.x;narAura.material.opacity=.12+Math.sin(t*5)*.07;itaAura.material.opacity=.1+Math.sin(t*4.4+1)*.07;narAura.scale.setScalar(1+Math.sin(t*4)*.06);itaAura.scale.setScalar(1+Math.sin(t*4+1)*.06);
  if((t>6.8&&t<7.1||t>10.8&&t<11.1||t>14.7&&t<15)&&t-lastBurst>2){burst(t>10?0x65a8ff:0xffa34d,44);lastBurst=t;}
  if(t>=11&&t<15){narAura.scale.setScalar(1.1+Math.sin(t*8)*.16);itaAura.scale.setScalar(1.1+Math.sin(t*8+1)*.16);}
