@@ -279,6 +279,13 @@ function update(t){
  const idx=t<3?0:t<7?1:t<11?2:t<15?3:4;
  $('shot').textContent=names[idx];$('clock').textContent='00:'+String(Math.floor(t)).padStart(2,'0');$('timeline').value=String(t);$('timeline-time').textContent='00:'+String(Math.floor(t)).padStart(2,'0')+' / 00:18';
  $('hint').textContent=['Two shinobi face each other…','Naruto rushes in and the clash begins!','A sharp side-step opens the counter!','Blue chakra and blazing fire collide in a burst!','The battlefield falls silent.'][idx];
+ $('shot-title').textContent=['THE STANDOFF','SHADOWS COLLIDE','A SHINOBI’S COUNTER','CHAKRA OVERLOAD','SILENCE AFTER THE STORM'][idx];
+ $('shot-subtitle').textContent=['Two shinobi. One inevitable clash.','Speed meets precision.','One opening changes everything.','Two forces collide in a flash of light.','Only the wind remains.'][idx];
+ const titleIn= t<3? t/0.35 : t<7?(t-3)/0.35 : t<11?(t-7)/0.35 : t<15?(t-11)/0.35 : (t-15)/0.35;
+ const titleOut= t<3? (3-t)/0.35 : t<7?(7-t)/0.35 : t<11?(11-t)/0.35 : t<15?(15-t)/0.35 : 1;
+ $('shot-title').parentElement.style.opacity=String(Math.max(0,Math.min(1,titleIn,titleOut)));
+ const impactPulse=Math.max(0,Math.sin((t-12.62)*Math.PI*2.35))*Math.max(0,1-Math.abs(t-13.08)/.72);
+ $('impact-flash').style.opacity=String(impactPulse*.58);
  pose(naruto,t,phase);pose(itachi,t,phase);
  // Choreographed movement beats: a forward rush, a clean side-step, then a counter lunge.
  const rush=Math.max(0,Math.sin(Math.max(0,Math.min(1,(t-3.15)/1.2))*Math.PI));
