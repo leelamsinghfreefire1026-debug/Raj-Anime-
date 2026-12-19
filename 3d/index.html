@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Naruto vs Itachi — 3D Cinematic</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <main class="app">
+    <header><div><span class="eyebrow">RAJ ANIME · 3D TEST SCENE</span><h1>NARUTO <i>VS</i> ITACHI</h1><p>Vertical 9:16 · code-generated 3D cinematic</p></div><span class="pill">PRE-ALPHA</span></header>
+    <section class="viewport"><canvas id="scene"></canvas><div class="hud"><span id="shot">SHOT 01 · FACE OFF</span><span id="clock">00:00</span></div><div class="shot-card" aria-live="polite"><span class="shot-kicker">RAJ ANIME ORIGINAL FAN CINEMATIC</span><strong id="shot-title">THE STANDOFF</strong><span id="shot-subtitle">Two shinobi. One inevitable clash.</span></div><div class="impact-flash" id="impact-flash" aria-hidden="true"></div><div class="vignette" aria-hidden="true"></div><div class="hint" id="hint">A new clash begins…</div></section>
+    <section class="timeline" aria-label="Cinematic timeline">
+      <label for="timeline">TIMELINE <span id="timeline-time">00:00 / 00:18</span></label>
+      <input id="timeline" type="range" min="0" max="18" step="0.1" value="0" aria-label="Scrub cinematic timeline">
+    </section>
+    <section class="controls">
+      <button id="play" class="primary" aria-label="Play or pause cinematic">▶ Play cinematic</button>
+      <button id="restart" aria-label="Restart cinematic">↺ Restart</button>
+      <button id="record" aria-label="Record cinematic video">● Record video</button>
+      <button id="download" disabled aria-label="Download recorded WebM video">↓ Download WebM</button>
+    </section>
+    <p class="note">Vertical Reels framing is enabled. Characters and effects are procedural prototype models; detailed likeness, rigging and final cinematic polish are still in development.</p>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

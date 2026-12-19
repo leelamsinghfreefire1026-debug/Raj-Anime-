@@ -1,0 +1,34 @@
+name: 3D cinematic browser smoke test
+on:
+  push:
+    branches: [naruto-itachi-3d]
+  pull_request:
+    branches: [main]
+    paths:
+      - "3d/**"
+      - ".github/workflows/3d-smoke-test.yml"
+jobs:
+  browser-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm install --no-save @playwright/test
+          npx playwright install --with-deps chromium
+      - name: Run 3D browser checks
+        run: |
+          python3 -m http.server 4173 --directory . >/tmp/raj-anime-http.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          npx playwright test --config=3d/playwright.config.mjs
+      - name: Upload browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3d-browser-smoke-screenshot
+          path: 3d/test-results/
+          if-no-files-found: ignore
