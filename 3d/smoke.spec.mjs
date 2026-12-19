@@ -32,6 +32,16 @@ test('3D scene renders, timeline seeks, playback controls work and WebM records'
   await expect(page.locator('#shot-title')).toHaveText('SHADOWS COLLIDE');
   await expect(page.locator('.shot-card')).toHaveCSS('opacity', '1');
   await expect(page.locator('#impact-flash')).toBeAttached();
+  await timeline.evaluate(el => {
+    el.value = '12.9';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const flashOpacity = await page.locator('#impact-flash').evaluate(el => Number(getComputedStyle(el).opacity));
+  expect(flashOpacity, 'Chakra impact should trigger a visible flash').toBeGreaterThan(0);
+  await timeline.evaluate(el => {
+    el.value = '5.2';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
 
   await page.locator('#play').click();
   await page.waitForTimeout(750);
