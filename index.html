@@ -41,6 +41,14 @@
         <label class="range-row"><span>Wind strength <output id="windValue">55%</output></span><input id="wind" type="range" min="0" max="100" value="55"></label>
         <label class="range-row"><span>Glow <output id="glowValue">45%</output></span><input id="glow" type="range" min="0" max="100" value="45"></label>
       </section>
+      <section class="control-group"><h2>Character Studio</h2>
+        <label class="range-row">Pose
+          <select id="poseSelect" class="studio-select"><option value="idle">Idle</option><option value="ready">Ready stance</option><option value="power">Power stance</option></select>
+        </label>
+        <label class="range-row">Expression
+          <select id="expressionSelect" class="studio-select"><option value="calm">Calm</option><option value="smile">Smile</option><option value="focused">Focused</option><option value="surprised">Surprised</option></select>
+        </label>
+      </section>
       <section class="character-card"><div class="character-avatar">忍</div><div><b>SHIN</b><small>Original character · Draft 01</small><span class="character-state">IDLE ANIMATION</span></div></section>
       <button id="resetBtn" class="reset-btn">Reset scene settings</button>
     </aside>
