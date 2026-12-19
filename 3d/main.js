@@ -58,6 +58,11 @@ const skin=mat(0xf0c29c), dark=mat(0x151723), orange=mat(0xf06a22), black=mat(0x
 function box(parent,name,size,material,pos){const m=new THREE.Mesh(new THREE.BoxGeometry(...size),material);m.name=name;m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
 function sphere(parent,r,material,pos,scale=[1,1,1]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;parent.add(m);return m;}
 function limb(parent,material,len,r){const pivot=new THREE.Group();parent.add(pivot);const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.82,r,len,12),material);m.position.y=-len/2;m.castShadow=true;pivot.add(m);return pivot;}
+function hairLock(parent,points,radius,material){
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+ const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,18,radius,8,false),material);
+ mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
 function makeCharacter(kind){
  const nar=kind==='naruto', root=new THREE.Group();scene.add(root);
  const body=new THREE.Group();root.add(body);
@@ -120,6 +125,18 @@ function makeCharacter(kind){
      const lock=new THREE.Mesh(new THREE.ConeGeometry(.09,.66,8),hairInk);
      lock.position.set(side*.34,-.38,-.015);lock.rotation.z=side*.12;hairSway.add(lock);
    }
+ }
+ // Layered curved locks add depth and motion to the hair silhouettes.
+ if(nar){
+   hairLock(hairSway,[[-.24,-.02,.13],[-.32,-.18,.22],[-.39,-.34,.27]],.052,hairGold);
+   hairLock(hairSway,[[.02,.02,.16],[.10,-.14,.25],[.16,-.32,.28]],.058,hairGold);
+   hairLock(hairSway,[[.24,-.01,.10],[.34,-.17,.17],[.40,-.29,.20]],.048,hairGold);
+ }else{
+   for(const side of [-1,1]){
+     hairLock(hairSway,[[side*.13,.03,.17],[side*.18,-.20,.22],[side*.22,-.42,.24],[side*.25,-.67,.20]],.055,hairInk);
+     hairLock(hairSway,[[side*.34,-.12,-.02],[side*.39,-.35,.02],[side*.42,-.61,.05],[side*.39,-.82,.02]],.045,hairInk);
+   }
+   hairLock(hairSway,[[0,.08,.17],[.015,-.12,.25],[.06,-.34,.26]],.05,hairInk);
  }
  // Rounded shoulder forms soften the blockout silhouette.
  for(const side of [-1,1]){
