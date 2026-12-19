@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#090d18">
+  <title>RAJ ANIME ENGINE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">RA</span><span>RAJ <b>ANIME ENGINE</b><small>2.5D SCENE STUDIO · PROTOTYPE 001</small></span></a>
+    <div class="top-actions"><span class="live-dot">ENGINE READY</span><button id="fullscreenBtn" class="icon-btn" title="Fullscreen">⛶</button></div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-panel">
+      <div class="stage-heading"><div><span class="eyebrow">LIVE VIEWPORT</span><h1>Rooftop at Dusk</h1></div><span class="scene-tag">SCENE 01 / TEST</span></div>
+      <div class="viewport-wrap">
+        <canvas id="scene" aria-label="Animated original anime scene"></canvas>
+        <div class="viewport-hud"><span>CAM 01</span><span id="fps">60 FPS TARGET</span><span>16:9</span></div>
+      </div>
+      <div class="transport">
+        <div class="transport-left"><button id="playBtn" class="primary-btn">Ⅱ Pause</button><button id="restartBtn" class="secondary-btn">↺ Restart</button></div>
+        <div class="timeline"><div class="timeline-label"><span>SCENE TIMELINE</span><span id="timeLabel">00:00</span></div><input id="scrub" type="range" min="0" max="100" value="0"></div>
+      </div>
+    </section>
+
+    <aside class="controls-panel">
+      <div class="panel-title"><span class="eyebrow">SCENE CONTROLS</span><span class="status-pill">● ACTIVE</span></div>
+      <section class="control-group"><h2>Animation</h2>
+        <label class="switch-row">Character movement <input id="motionToggle" type="checkbox" checked><span class="switch"></span></label>
+        <label class="switch-row">Wind &amp; particles <input id="fxToggle" type="checkbox" checked><span class="switch"></span></label>
+        <label class="switch-row">Camera drift <input id="cameraToggle" type="checkbox" checked><span class="switch"></span></label>
+      </section>
+      <section class="control-group"><h2>Camera</h2>
+        <label class="range-row"><span>Zoom <output id="zoomValue">100%</output></span><input id="zoom" type="range" min="85" max="125" value="100"></label>
+        <label class="range-row"><span>Camera movement <output id="cameraValue">50%</output></span><input id="cameraStrength" type="range" min="0" max="100" value="50"></label>
+      </section>
+      <section class="control-group"><h2>Atmosphere</h2>
+        <label class="range-row"><span>Wind strength <output id="windValue">55%</output></span><input id="wind" type="range" min="0" max="100" value="55"></label>
+        <label class="range-row"><span>Glow <output id="glowValue">45%</output></span><input id="glow" type="range" min="0" max="100" value="45"></label>
+      </section>
+      <section class="character-card"><div class="character-avatar">忍</div><div><b>SHIN</b><small>Original character · Draft 01</small><span class="character-state">IDLE ANIMATION</span></div></section>
+      <button id="resetBtn" class="reset-btn">Reset scene settings</button>
+    </aside>
+  </main>
+  <footer><span>RAJ ANIME ENGINE</span><span>BUILT FOR ORIGINAL STORIES · RUNS IN YOUR BROWSER</span></footer>
+  <script src="script.js"></script>
+</body>
+</html>
