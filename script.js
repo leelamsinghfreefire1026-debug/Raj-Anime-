@@ -99,11 +99,11 @@
     if(target){state.time=target.time;state.playing=false;$("playBtn").textContent="▶ Play";applyKeyframes()}
   }
   let fpsFrames=0,fpsStart=0;
-  function loop(now){let dt=Math.min((now-state.last)/1000||0,.05);state.last=now;if(state.playing)state.time=(state.time+dt)%state.duration;applyKeyframes();fpsFrames++;if(now-fpsStart>=1000){$("fps").textContent=Math.round(fpsFrames*1000/(now-fpsStart))+" FPS";fpsFrames=0;fpsStart=now}render(state.time);$("scrub").value=(state.time%state.duration)/state.duration*100;$("timeLabel").textContent="00:"+String(Math.floor(state.time%60)).padStart(2,"0");requestAnimationFrame(loop)}
+  function loop(now){let dt=Math.min((now-state.last)/1000||0,.05);state.last=now;if(state.playing){state.time=(state.time+dt)%state.duration;applyKeyframes()}fpsFrames++;if(now-fpsStart>=1000){$("fps").textContent=Math.round(fpsFrames*1000/(now-fpsStart))+" FPS";fpsFrames=0;fpsStart=now}render(state.time);$("scrub").value=(state.time%state.duration)/state.duration*100;$("timeLabel").textContent="00:"+String(Math.floor(state.time%60)).padStart(2,"0");requestAnimationFrame(loop)}
   requestAnimationFrame(loop);
   $("playBtn").onclick=()=>{state.playing=!state.playing;$("playBtn").textContent=state.playing?"Ⅱ Pause":"▶ Play"};
   $("restartBtn").onclick=()=>{state.time=0;state.playing=true;$("playBtn").textContent="Ⅱ Pause"};
-  $("scrub").oninput=e=>{state.time=Number(e.target.value)/100*state.duration};
+  $("scrub").oninput=e=>{state.time=Number(e.target.value)/100*state.duration;applyKeyframes()};
   $("motionToggle").onchange=e=>state.motion=e.target.checked;
   $("poseSelect").onchange=e=>state.pose=e.target.value;
   $("expressionSelect").onchange=e=>state.expression=e.target.value;
