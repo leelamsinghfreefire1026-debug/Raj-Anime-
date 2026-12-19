@@ -18,6 +18,22 @@ const floor=new THREE.Mesh(new THREE.CircleGeometry(13,64),new THREE.MeshStandar
 floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
 const moon=new THREE.Mesh(new THREE.CircleGeometry(2.15,48),new THREE.MeshBasicMaterial({color:0x8ba9d9,transparent:true,opacity:.12,depthWrite:false}));moon.position.set(0,4.4,-7);scene.add(moon);
 const horizonGlow=new THREE.PointLight(0x557acb,22,13);horizonGlow.position.set(0,2.5,-4);scene.add(horizonGlow);
+ // Phase 14: cinematic spotlights and soft atmospheric light shafts.
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.12;
+ const warmSpot=new THREE.SpotLight(0xff9b62,34,22,Math.PI/5,.62,1.25);
+ warmSpot.position.set(-4.5,7,4);warmSpot.target.position.set(-.8,1.2,0);scene.add(warmSpot,warmSpot.target);
+ const coolSpot=new THREE.SpotLight(0x6da8ff,38,24,Math.PI/4,.68,1.1);
+ coolSpot.position.set(4.2,6.5,-1);coolSpot.target.position.set(.9,1.5,0);scene.add(coolSpot,coolSpot.target);
+ const impactLight=new THREE.PointLight(0xffd9a0,0,9,2);
+ impactLight.position.set(0,2,.6);scene.add(impactLight);
+ function lightShaft(color,x,z,rot){
+   const shaft=new THREE.Mesh(new THREE.ConeGeometry(.72,5.6,24,1,true),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.045,depthWrite:false,side:THREE.DoubleSide}));
+   shaft.position.set(x,3.1,z);shaft.rotation.z=rot;scene.add(shaft);return shaft;
+ }
+ const warmShaft=lightShaft(0xffa16c,-2.5,-1,-.22);
+ const coolShaft=lightShaft(0x6b9dff,2.5,-2,.2);
+
 const grid=new THREE.GridHelper(24,24,0x4c5b78,0x303c55);grid.position.y=-.025;scene.add(grid);
 function mat(color,rough=.72,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
 const skin=mat(0xf0c29c), dark=mat(0x151723), orange=mat(0xf06a22), black=mat(0x171a25), gold=mat(0xd7b36c,.4,.55), red=mat(0x9e1831), white=mat(0xf1eee8), hairGold=mat(0xffd33d,.8), hairInk=mat(0x10121b), eyeRed=mat(0xc51e35,.35), eyeBlue=mat(0x397ec9,.3), inkLine=mat(0x392b2a);
@@ -250,6 +266,13 @@ function pose(char,t,phase){
  legs.forEach(({hip,knee,side})=>{hip.rotation.z=mix(hip.rotation.z,side*.025,recover);knee.rotation.z=mix(knee.rotation.z,0,recover);});
 }
 function update(t){
+ // Animated light intensity adds a restrained flare at the chakra collision.
+ const clashGlow=Math.max(0,Math.sin((t-12.45)*Math.PI*1.6))*Math.max(0,1-Math.abs(t-13.1)/1.1);
+ warmSpot.intensity=30+Math.sin(t*1.15)*1.8;
+ coolSpot.intensity=34+Math.sin(t*.92+1.4)*2.2;
+ impactLight.intensity=clashGlow*42;
+ warmShaft.material.opacity=.03+.012*(.5+.5*Math.sin(t*.7));
+ coolShaft.material.opacity=.03+.012*(.5+.5*Math.sin(t*.8+1));
  elapsed=t;
  const phase=t<3?0:t<7?1:t<11?2:t<15?3:0;
  const names=['SHOT 01 · FACE OFF','SHOT 02 · RUSH & CLASH','SHOT 03 · DODGE & COUNTER','SHOT 04 · CHAKRA IMPACT','SHOT 05 · FINAL STAND'];
