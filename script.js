@@ -73,7 +73,6 @@
     state.pose=chosen.pose;state.expression=chosen.expression;
     $("poseSelect").value=state.pose;$("expressionSelect").value=state.expression;
     $("position").value=Math.round(state.position);$("positionValue").value=Math.round(state.position);
-    renderKeyframeList();
   }
   function renderKeyframeList(){
     const list=$("keyframeList");if(!list)return;
