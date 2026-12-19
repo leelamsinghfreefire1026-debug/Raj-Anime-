@@ -263,6 +263,23 @@ const clashFlash=new THREE.Mesh(new THREE.SphereGeometry(.62,24,20),new THREE.Me
 scene.add(clashFlash);
 const shockwave=new THREE.Mesh(new THREE.TorusGeometry(.55,.035,8,64),new THREE.MeshBasicMaterial({color:0xffd18a,transparent:true,opacity:0}));
 shockwave.rotation.x=Math.PI/2;scene.add(shockwave);
+// Impact fractures: thin luminous cracks spread across the stone floor at the energy collision.
+const impactCracks=new THREE.Group();scene.add(impactCracks);
+const crackMaterial=new THREE.LineBasicMaterial({color:0xffbd78,transparent:true,opacity:0,depthWrite:false});
+for(let i=0;i<10;i++){
+ const angle=(i/10)*Math.PI*2;
+ const length=.55+(i%3)*.22;
+ const points=[new THREE.Vector3(0,.012,0)];
+ for(let j=1;j<=4;j++){
+   const bend=(j%2===0?-.075:.075)*(i%2?1:-1);
+   const a=angle+bend;
+   const r=length*j/4;
+   points.push(new THREE.Vector3(Math.cos(a)*r,.012,Math.sin(a)*r));
+ }
+ const geometry=new THREE.BufferGeometry().setFromPoints(points);
+ impactCracks.add(new THREE.Line(geometry,crackMaterial));
+}
+impactCracks.position.set(0,0,.15);
 const particles=new THREE.Group();scene.add(particles);
 // Phase 7: stylized motion streaks and drifting ember lights add depth to the action.
 const streaks=[];
@@ -360,6 +377,8 @@ function update(t){
  $('shot-title').parentElement.style.opacity=String(Math.max(0,Math.min(1,titleIn,titleOut)));
  const impactPulse=Math.max(0,Math.sin((t-12.62)*Math.PI*2.35))*Math.max(0,1-Math.abs(t-13.08)/.72);
  $('impact-flash').style.opacity=String(impactPulse*.58);
+ crackMaterial.opacity=impactPulse*.9;
+ impactCracks.scale.setScalar(.65+impactPulse*1.15);
  pose(naruto,t,phase);pose(itachi,t,phase);
  // Choreographed movement beats: a forward rush, a clean side-step, then a counter lunge.
  const rush=Math.max(0,Math.sin(Math.max(0,Math.min(1,(t-3.15)/1.2))*Math.PI));
