@@ -300,6 +300,8 @@ function pose(char,t,phase){
  const impact=smoothstep(12.25,12.8,t)*(1-smoothstep(13.35,14.05,t));
  const recover=smoothstep(13.65,15.2,t);
  const beat=Math.sin(t*8.5+(nar?0:Math.PI));
+ // Reset the complete local transform every frame so procedural offsets never accumulate.
+ body.position.set(0,0,0);
  hairSway.rotation.z=Math.sin(t*2.4+(nar?0:1.1))*.025+Math.sin(t*3.4+(nar?0:1.1))*.018+(rush+counter)*Math.sin(t*10)*.025;
  body.rotation.set(0,0,0);body.position.y=0;
  arms.forEach(({shoulder,elbow,side,fore})=>{shoulder.rotation.set(0,0,side*.12);elbow.rotation.z=0;fore.rotation.z=0;});
@@ -312,7 +314,14 @@ function pose(char,t,phase){
  body.position.y+=.025*Math.sin(t*3+(nar?0:1))+.07*rush+.045*counter-.035*dodge-.105*duck-.055*recoil;
  body.position.x+=facing*.045*windup-facing*.065*duck-facing*.035*recoil;
  arms.forEach(({shoulder,elbow,fore,side},i)=>{const swing=(i===0?1:-1)*runCycle*rush*.28;shoulder.rotation.z+=-side*.08+swing;elbow.rotation.z+=(-.25+Math.max(0,runCycle)*.3)*rush;fore.rotation.z+=swing*.45;});
- legs.forEach(({hip,knee},i)=>{hip.rotation.z+=(i===0?1:-1)*runCycle*rush*.32;knee.rotation.z+=(i===0?.24:.08)*rush*(.5+.5*Math.sin((t-3)*11));});
+ legs.forEach(({hip,knee},i)=>{
+   const phase=(t-3.15)*11+(i===0?0:Math.PI);
+   const stride=Math.sin(phase);
+   hip.rotation.z+=(i===0?1:-1)*stride*rush*.32;
+   knee.rotation.z+=(.08+.2*Math.max(0,stride))*rush;
+   // Small planted-step compression adds weight to the rush.
+   knee.rotation.z+=.06*(.5+.5*Math.cos(phase*2))*rush;
+ });
  body.rotation.z+=facing*.36*dodge;arms[0].shoulder.rotation.z+=-.82*dodge;arms[1].shoulder.rotation.z+=.54*dodge;arms[0].elbow.rotation.z+=-.52*dodge;arms[1].elbow.rotation.z+=.28*dodge;legs[0].hip.rotation.z+=.48*dodge;legs[0].knee.rotation.z+=.42*dodge;legs[1].hip.rotation.z-=.28*dodge;
  // Duck under the incoming line, then drive back up into the counter.
  arms[0].shoulder.rotation.z+=-.42*duck;arms[1].shoulder.rotation.z+=.72*duck;
