@@ -32,13 +32,19 @@ function drawFighter(id,t,xOverride,poseOverride){
  ctx.save();ctx.translate(x+sway,570+bob);ctx.rotate(lean);ctx.scale(f.scale*(id==='rin'?-1:1),f.scale);
  // Scarf trails with stronger motion during a strike.
  ctx.fillStyle=f.scarf;ctx.beginPath();ctx.moveTo(-24,-135);ctx.quadraticCurveTo(-110,-145-stateWind(t)*35-phase*(attacking?20:0),-150+Math.sin(t*5)*12-phase*12,-96);ctx.quadraticCurveTo(-90,-115,-18,-112);ctx.fill();
- // Legs: the forward leg snaps out during the kick beat, then returns to stance.
- ctx.fillStyle='#202b42';ctx.beginPath();ctx.moveTo(-27,-62);ctx.lineTo(-39,0);ctx.lineTo(-4,0);ctx.lineTo(0,-60);ctx.closePath();ctx.fill();
+ // Footwork: alternating steps, planted pivots and a clean kick extension.
+ const moving=(t<5||(t>8.7&&t<12)||(t>17.8&&t<24));
+ const stride=moving?Math.sin(t*10+(id==='rin'?Math.PI:0))*9:0;
+ const lift=moving?Math.max(0,Math.cos(t*10+(id==='rin'?Math.PI:0)))*7:0;
+ ctx.fillStyle='#202b42';
+ ctx.beginPath();ctx.moveTo(-27,-62);ctx.lineTo(-39+stride*.35,-lift);ctx.lineTo(-4+stride*.35,-lift);ctx.lineTo(0,-60);ctx.closePath();ctx.fill();
  ctx.beginPath();
  if(kicking){ctx.moveTo(3,-60);ctx.lineTo(25,-34);ctx.lineTo(105,-48+Math.sin(t*13)*4);ctx.lineTo(112,-34);ctx.lineTo(36,-15);ctx.lineTo(14,0);ctx.lineTo(49,0);ctx.lineTo(35,-63)}
- else{ctx.moveTo(3,-60);ctx.lineTo(14,0);ctx.lineTo(49,0);ctx.lineTo(35,-63)}
- ctx.closePath();ctx.fill();ctx.fillStyle='#101827';ctx.fillRect(-43,-4,42,12);
- if(kicking){ctx.save();ctx.translate(104,-43);ctx.rotate(-.12);ctx.fillRect(-4,-6,28,12);ctx.restore()}else ctx.fillRect(9,-4,42,12);
+ else{ctx.moveTo(3,-60);ctx.lineTo(14+stride,0-lift);ctx.lineTo(49+stride,0-lift);ctx.lineTo(35,-63)}
+ ctx.closePath();ctx.fill();ctx.fillStyle='#101827';
+ ctx.fillRect(-43+stride*.35,-4-lift,42,12);
+ if(kicking){ctx.save();ctx.translate(104,-43);ctx.rotate(-.12);ctx.fillRect(-4,-6,28,12);ctx.restore()}
+ else ctx.fillRect(9+stride,-4-lift,42,12);
  // Torso and belt.
  let body=ctx.createLinearGradient(-40,-150,40,-55);body.addColorStop(0,f.color);body.addColorStop(1,f.dark);ctx.fillStyle=body;ctx.beginPath();ctx.moveTo(-34,-145);ctx.lineTo(30,-145);ctx.lineTo(42,-63);ctx.lineTo(-40,-63);ctx.closePath();ctx.fill();
  ctx.fillStyle='#1e3552';ctx.fillRect(-8,-143,17,80);
@@ -60,19 +66,19 @@ function drawFighter(id,t,xOverride,poseOverride){
 function stateWind(t){return state.fx?.7:0}
 function fightPose(t,id){
  if(state.manual||!state.fight)return null;
- let p='ready',x=id==='shin'?420:860;
- if(t<3){x=id==='shin'?lerp(350,455,t/3):lerp(930,825,t/3);p='ready'}
- else if(t<5){x=id==='shin'?lerp(455,545,(t-3)/2):lerp(825,735,(t-3)/2);p='ready'}
- else if(t<7){x=id==='shin'?lerp(545,650,(t-5)/2):lerp(735,630,(t-5)/2);p='attack'}
- else if(t<9){x=id==='shin'?lerp(650,420,(t-7)/2):lerp(630,880,(t-7)/2);p='hit'}
- else if(t<12){x=id==='shin'?lerp(420,475,(t-9)/3):lerp(880,825,(t-9)/3);p='ready'}
- else if(t<14){x=id==='shin'?lerp(475,590,(t-12)/2):lerp(825,710,(t-12)/2);p='power'}
- else if(t<16){x=id==='shin'?lerp(590,675,(t-14)/2):lerp(710,625,(t-14)/2);p='attack'}
- else if(t<18){x=id==='shin'?lerp(675,405,(t-16)/2):lerp(625,895,(t-16)/2);p='hit'}
- else if(t<21){x=id==='shin'?lerp(405,515,(t-18)/3):lerp(895,785,(t-18)/3);p='ready'}
- else if(t<24){x=id==='shin'?lerp(515,625,(t-21)/3):lerp(785,675,(t-21)/3);p='power'}
- else if(t<26){x=id==='shin'?lerp(625,640,(t-24)/2):lerp(675,640,(t-24)/2);p='attack'}
- else if(t<27.2){x=id==='shin'?lerp(640,500,(t-26)/1.2):lerp(640,780,(t-26)/1.2);p='hit'}
+ let p='ready',x=id==='shin'?420:860;const mv=(a,b,v)=>{v=clamp(v,0,1);return lerp(a,b,v*v*(3-2*v))};
+ if(t<3){x=id==='shin'?mv(350,455,t/3):mv(930,825,t/3);p='ready'}
+ else if(t<5){x=id==='shin'?mv(455,545,(t-3)/2):mv(825,735,(t-3)/2);p='ready'}
+ else if(t<7){x=id==='shin'?mv(545,650,(t-5)/2):mv(735,630,(t-5)/2);p='attack'}
+ else if(t<9){x=id==='shin'?mv(650,420,(t-7)/2):mv(630,880,(t-7)/2);p='hit'}
+ else if(t<12){x=id==='shin'?mv(420,475,(t-9)/3):mv(880,825,(t-9)/3);p='ready'}
+ else if(t<14){x=id==='shin'?mv(475,590,(t-12)/2):mv(825,710,(t-12)/2);p='power'}
+ else if(t<16){x=id==='shin'?mv(590,675,(t-14)/2):mv(710,625,(t-14)/2);p='attack'}
+ else if(t<18){x=id==='shin'?mv(675,405,(t-16)/2):mv(625,895,(t-16)/2);p='hit'}
+ else if(t<21){x=id==='shin'?mv(405,515,(t-18)/3):mv(895,785,(t-18)/3);p='ready'}
+ else if(t<24){x=id==='shin'?mv(515,625,(t-21)/3):mv(785,675,(t-21)/3);p='power'}
+ else if(t<26){x=id==='shin'?mv(625,640,(t-24)/2):mv(675,640,(t-24)/2);p='attack'}
+ else if(t<27.2){x=id==='shin'?mv(640,500,(t-26)/1.2):mv(640,780,(t-26)/1.2);p='hit'}
  else {x=id==='shin'?520:760;p='power'}
  return{x,pose:p}
 }
@@ -113,7 +119,7 @@ function render(t){
  const hit=fight&&([6,15,26.5].some(v=>Math.abs(t-v)<.34));
  const shake=hit?state.shake*18:Math.sin(t*.7)*state.shake*1.4;
  ctx.clearRect(0,0,W,H);ctx.save();
- ctx.translate(W/2+(Math.random()-.5)*shake,H/2+(Math.random()-.5)*shake);
+ const shakeX=Math.sin(t*83)*shake*.5,shakeY=Math.cos(t*71)*shake*.5;ctx.translate(W/2+shakeX,H/2+shakeY);
  ctx.scale(state.zoom*cam.zoom,state.zoom*cam.zoom);ctx.translate(-cam.x,-H/2);
  background(t);
  for(const id of ['shin','rin']){let seq=fightPose(t,id);if(seq)drawFighter(id,t,seq.x,seq.pose);else drawFighter(id,t)}
