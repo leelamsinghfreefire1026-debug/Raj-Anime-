@@ -2,7 +2,8 @@
   const canvas = document.getElementById("scene");
   const ctx = canvas.getContext("2d");
   const $ = id => document.getElementById(id);
-  const state = { playing:true, motion:true, fx:true, camera:true, zoom:1, cameraStrength:.5, wind:.55, glow:.45, pose:"idle", expression:"calm", time:0, last:0, duration:60 };
+  const state = { playing:true, motion:true, fx:true, camera:true, zoom:1, cameraStrength:.5, wind:.55, glow:.45, pose:"idle", expression:"calm", position:630, time:0, last:0, duration:60 };
+  let keyframes = [{time:0,position:630,pose:"idle",expression:"calm"}];
   const W=1280,H=720;
   let particles = Array.from({length:55},(_,i)=>({x:(i*197)%W,y:(i*113)%H,r:1+(i%3)*.65,s:.25+(i%5)*.12,p:i*1.7}));
   function resize(){const dpr=Math.min(devicePixelRatio||1,2);const rect=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
@@ -27,7 +28,7 @@
     const pose=state.pose, expr=state.expression;
     const leftArm=pose==="ready"?[-48,-112]:pose==="power"?[-65,-78]:[-54,-88];
     const rightArm=pose==="ready"?[48,-112]:pose==="power"?[65,-78]:[48,-88];
-    ctx.save();ctx.translate(630+sway,566+bob);ctx.scale(1.12,1.12);
+    ctx.save();ctx.translate(state.position+sway,566+bob);ctx.scale(1.12,1.12);
     // scarf trailing in the breeze
     ctx.fillStyle="#b84e45";ctx.beginPath();ctx.moveTo(-25,-132);ctx.quadraticCurveTo(-105,-145-wind*35,-150+Math.sin(t*3)*14,-95);ctx.quadraticCurveTo(-90,-118,-20,-110);ctx.fill();
     // legs and boots
@@ -60,8 +61,45 @@
   function render(t){ctx.clearRect(0,0,W,H);let drift=state.camera?Math.sin(t*.35)*state.cameraStrength*8:0;ctx.save();ctx.translate(W/2,H/2);ctx.scale(state.zoom,state.zoom);ctx.translate(-W/2+drift,-H/2);sky();clouds(t);movingStar(t);city();rooftop();character(t);drawParticles(t);ctx.restore();
     if(state.glow>0){let g=ctx.createRadialGradient(910,360,100,910,360,650);g.addColorStop(0,"#ffc78a00");g.addColorStop(1,"#ffbd7a"+Math.round(state.glow*.17*255).toString(16).padStart(2,"0"));ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   }
+  function applyKeyframes(){
+    if(!keyframes.length)return;
+    const frames=[...keyframes].sort((a,b)=>a.time-b.time);
+    let a=frames[0],b=frames[frames.length-1];
+    for(let i=0;i<frames.length-1;i++){if(state.time>=frames[i].time&&state.time<=frames[i+1].time){a=frames[i];b=frames[i+1];break}}
+    if(state.time>=b.time){a=b}
+    const span=Math.max(.001,b.time-a.time),mix=Math.max(0,Math.min(1,(state.time-a.time)/span));
+    state.position=lerp(a.position,b.position,mix);
+    const chosen=state.time>=b.time?b:a;
+    state.pose=chosen.pose;state.expression=chosen.expression;
+    $("poseSelect").value=state.pose;$("expressionSelect").value=state.expression;
+    $("position").value=Math.round(state.position);$("positionValue").value=Math.round(state.position);
+    renderKeyframeList();
+  }
+  function renderKeyframeList(){
+    const list=$("keyframeList");if(!list)return;
+    list.innerHTML="";
+    [...keyframes].sort((a,b)=>a.time-b.time).forEach((k,i)=>{
+      const chip=document.createElement("button");chip.className="keyframe-chip"+(Math.abs(k.time-state.time)<.35?" active":"");
+      chip.textContent="◆ "+i+" · "+k.time.toFixed(1)+"s";
+      chip.title=k.pose+" / "+k.expression;
+      chip.onclick=()=>{state.time=k.time;state.position=k.position;state.pose=k.pose;state.expression=k.expression;state.playing=false;$("playBtn").textContent="▶ Play";$("poseSelect").value=k.pose;$("expressionSelect").value=k.expression;$("position").value=k.position;$("positionValue").value=k.position;render(state.time)};
+      list.appendChild(chip);
+    });
+  }
+  function addKeyframe(){
+    const time=Math.max(0,Math.min(state.duration,state.time));
+    const frame={time,position:state.position,pose:state.pose,expression:state.expression};
+    const existing=keyframes.findIndex(k=>Math.abs(k.time-time)<.15);
+    if(existing>=0)keyframes[existing]=frame;else keyframes.push(frame);
+    keyframes.sort((a,b)=>a.time-b.time);renderKeyframeList();
+  }
+  function jumpKeyframe(direction){
+    const frames=[...keyframes].sort((a,b)=>a.time-b.time);
+    const target=direction>0?frames.find(k=>k.time>state.time+.15):[...frames].reverse().find(k=>k.time<state.time-.15);
+    if(target){state.time=target.time;state.playing=false;$("playBtn").textContent="▶ Play";applyKeyframes()}
+  }
   let fpsFrames=0,fpsStart=0;
-  function loop(now){let dt=Math.min((now-state.last)/1000||0,.05);state.last=now;if(state.playing)state.time+=dt;fpsFrames++;if(now-fpsStart>=1000){$("fps").textContent=Math.round(fpsFrames*1000/(now-fpsStart))+" FPS";fpsFrames=0;fpsStart=now}render(state.time);$("scrub").value=(state.time%state.duration)/state.duration*100;$("timeLabel").textContent="00:"+String(Math.floor(state.time%60)).padStart(2,"0");requestAnimationFrame(loop)}
+  function loop(now){let dt=Math.min((now-state.last)/1000||0,.05);state.last=now;if(state.playing)state.time=(state.time+dt)%state.duration;applyKeyframes();fpsFrames++;if(now-fpsStart>=1000){$("fps").textContent=Math.round(fpsFrames*1000/(now-fpsStart))+" FPS";fpsFrames=0;fpsStart=now}render(state.time);$("scrub").value=(state.time%state.duration)/state.duration*100;$("timeLabel").textContent="00:"+String(Math.floor(state.time%60)).padStart(2,"0");requestAnimationFrame(loop)}
   requestAnimationFrame(loop);
   $("playBtn").onclick=()=>{state.playing=!state.playing;$("playBtn").textContent=state.playing?"Ⅱ Pause":"▶ Play"};
   $("restartBtn").onclick=()=>{state.time=0;state.playing=true;$("playBtn").textContent="Ⅱ Pause"};
@@ -69,6 +107,11 @@
   $("motionToggle").onchange=e=>state.motion=e.target.checked;
   $("poseSelect").onchange=e=>state.pose=e.target.value;
   $("expressionSelect").onchange=e=>state.expression=e.target.value;
+  $("position").oninput=e=>{state.position=Number(e.target.value);$("positionValue").value=e.target.value};
+  $("addKeyframe").onclick=addKeyframe;
+  $("prevKeyframe").onclick=()=>jumpKeyframe(-1);
+  $("nextKeyframe").onclick=()=>jumpKeyframe(1);
+  renderKeyframeList();
   $("fxToggle").onchange=e=>state.fx=e.target.checked;
   $("cameraToggle").onchange=e=>state.camera=e.target.checked;
   const bind=(id,key,out,format,scale=1)=>$(id).oninput=e=>{state[key]=Number(e.target.value)*scale;$(out).value=format(Number(e.target.value))};
@@ -76,6 +119,6 @@
   bind("cameraStrength","cameraStrength","cameraValue",v=>v+"%",.01);
   bind("wind","wind","windValue",v=>v+"%",.01);
   bind("glow","glow","glowValue",v=>v+"%",.01);
-  $("resetBtn").onclick=()=>{Object.assign(state,{motion:true,fx:true,camera:true,zoom:1,cameraStrength:.5,wind:.55,glow:.45});["motionToggle","fxToggle","cameraToggle"].forEach(id=>$(id).checked=true);$("zoom").value=100;$("cameraStrength").value=50;$("wind").value=55;$("glow").value=45;["zoomValue","cameraValue","windValue","glowValue"].forEach((id,i)=>$(id).value=[ "100%","50%","55%","45%"][i])};
+  $("resetBtn").onclick=()=>{Object.assign(state,{motion:true,fx:true,camera:true,zoom:1,cameraStrength:.5,wind:.55,glow:.45,position:630,pose:"idle",expression:"calm"});["motionToggle","fxToggle","cameraToggle"].forEach(id=>$(id).checked=true);$("poseSelect").value="idle";$("expressionSelect").value="calm";$("position").value=630;$("positionValue").value=630;$("zoom").value=100;$("cameraStrength").value=50;$("wind").value=55;$("glow").value=45;["zoomValue","cameraValue","windValue","glowValue"].forEach((id,i)=>$(id).value=[ "100%","50%","55%","45%"][i])};
   $("fullscreenBtn").onclick=()=>{const el=$(".viewport-wrap");if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.()};
 })();
