@@ -277,7 +277,7 @@ function update(t){
  const phase=t<3?0:t<7?1:t<11?2:t<15?3:0;
  const names=['SHOT 01 · FACE OFF','SHOT 02 · RUSH & CLASH','SHOT 03 · DODGE & COUNTER','SHOT 04 · CHAKRA IMPACT','SHOT 05 · FINAL STAND'];
  const idx=t<3?0:t<7?1:t<11?2:t<15?3:4;
- $('shot').textContent=names[idx];$('clock').textContent='00:'+String(Math.floor(t)).padStart(2,'0');
+ $('shot').textContent=names[idx];$('clock').textContent='00:'+String(Math.floor(t)).padStart(2,'0');$('timeline').value=String(t);$('timeline-time').textContent='00:'+String(Math.floor(t)).padStart(2,'0')+' / 00:18';
  $('hint').textContent=['Two shinobi face each other…','Naruto rushes in and the clash begins!','A sharp side-step opens the counter!','Blue chakra and blazing fire collide in a burst!','The battlefield falls silent.'][idx];
  pose(naruto,t,phase);pose(itachi,t,phase);
  // Choreographed movement beats: a forward rush, a clean side-step, then a counter lunge.
@@ -366,6 +366,7 @@ function update(t){
  particles.children.forEach(p=>{p.position.add(p.userData.v);p.userData.life-=.018;p.scale.multiplyScalar(.985);p.material.opacity=Math.max(0,p.userData.life);if(p.userData.life<=0)particles.remove(p);});
 }
 function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+$('timeline').addEventListener('input',e=>{playing=false;elapsed=Number(e.target.value);update(elapsed);$('play').textContent='▶ Play cinematic';});
 window.addEventListener('resize',resize);resize();
 function loop(now){requestAnimationFrame(loop);if(playing){elapsed=(now-start)/1000;if(elapsed>=duration){elapsed=duration;playing=false;$('play').textContent='▶ Play cinematic';if(recording&&recorder?.state==='recording'){recorder.stop();recording=false;$('record').textContent='● Record video';}}update(elapsed);}renderer.render(scene,camera);}
 requestAnimationFrame(loop);
