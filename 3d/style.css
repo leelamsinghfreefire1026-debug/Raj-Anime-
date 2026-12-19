@@ -5,3 +5,13 @@
 .timeline input{width:100%;accent-color:#ff7b39;cursor:pointer}
 .controls{justify-content:center}
 .controls button:focus-visible,.timeline input:focus-visible{outline:2px solid #9fc5ff;outline-offset:3px}
+
+
+.viewport{isolation:isolate}
+.shot-card{position:absolute;z-index:2;top:17%;left:8%;right:8%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;pointer-events:none;text-shadow:0 2px 14px #000,0 0 28px #000b}
+.shot-kicker{font-size:8px;letter-spacing:.28em;color:#c4d2ed;font-weight:750}
+.shot-card strong{font-size:clamp(19px,5.4vw,29px);line-height:1.05;letter-spacing:.11em;color:#fff}
+.shot-card span:last-child{font-size:10px;letter-spacing:.1em;color:#d3d9e8}
+.vignette{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 43%,transparent 38%,#05081224 72%,#03050bd9 130%),linear-gradient(180deg,#05081266 0%,transparent 23%,transparent 76%,#05081275 100%)}
+.impact-flash{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 52%,#fff8d9 0%,#ffb86b88 19%,#ff6b3a22 46%,transparent 72%);opacity:0;mix-blend-mode:screen}
+.hud,.hint{z-index:5}
