@@ -77,6 +77,35 @@ function makeCharacter(kind){
    box(knee,'shinobi sandal',[.32,.17,.48],dark,[0,-.61,.1]);
    legs.push({hip,knee,side});
  }
+ // Extra silhouette details: gloves, wrist wraps, ear pieces and costume seams.
+ for(const {shoulder,elbow,side} of arms){
+   const cuff=box(elbow,'wrist cuff',[.29,.12,.3],nar?dark:red,[0,-.91,0]);
+   cuff.rotation.z=side*.08;
+   sphere(elbow,.145,nar?skin:dark,[0,-1.08,.035],[1,.78,.9]);
+   if(nar){
+     box(shoulder,'orange sleeve stripe',[.055,.42,.025],gold,[side*.02,-.25,.158]);
+   }else{
+     box(shoulder,'cloak sleeve trim',[.28,.055,.3],red,[side*.015,-.48,.015]);
+   }
+ }
+ for(const side of [-1,1]){
+   sphere(body,.085,skin,[side*.32,2.53,-.015],[.55,1,.45]);
+   if(nar){
+     box(body,'jacket side seam',[.025,.72,.025],gold,[side*.43,1.62,.245]);
+     box(body,'leg pouch',[.24,.3,.12],dark,[side*.34,.78,.22]);
+   }else{
+     box(body,'cloak front trim',[.035,.95,.025],red,[side*.48,1.55,.29]);
+   }
+ }
+ // Small facial features and layered costume accents improve the front-facing read.
+ const mouth=box(body,'mouth',[.105,.018,.018],dark,[0,2.36,.325]);
+ mouth.rotation.z=.02;
+ if(nar){
+   box(body,'jacket chest panel',[.28,.3,.035],orange,[.22,1.82,.258]);
+   box(body,'sleeve patch',[.16,.16,.035],gold,[-.48,1.92,.03]);
+ }else{
+   box(body,'cloak inner collar',[.52,.09,.12],red,[0,2.19,.19]);
+ }
  return {root,body,arms,legs,nar};
 }
 const naruto=makeCharacter('naruto'),itachi=makeCharacter('itachi');
@@ -115,8 +144,8 @@ function pose(char,t,phase){
  arms.forEach(({shoulder,elbow,side})=>{shoulder.rotation.set(0,0,side*.18);elbow.rotation.z=0;});
  legs.forEach(({hip,knee,side})=>{hip.rotation.z=side*.04;knee.rotation.z=0;});
  if(phase===0){body.position.y=Math.sin(t*3+(nar?0:1))*.035;arms.forEach(({shoulder,side})=>shoulder.rotation.z=side*.12+Math.sin(t*2)*.04);}
- if(phase===1){body.rotation.z=(nar?-.2:.2)+beat*.08;body.position.y=Math.abs(beat)*.08;arms[0].shoulder.rotation.z=-.9+beat*.28;arms[1].shoulder.rotation.z=.78-beat*.22;arms[0].elbow.rotation.z=-.62+Math.max(0,beat)*.25;arms[1].elbow.rotation.z=.5-Math.max(0,-beat)*.25;legs[0].hip.rotation.z=.18+beat*.12;legs[1].hip.rotation.z=-.16-beat*.12;}
- if(phase===2){body.rotation.z=(nar?.42:-.42)+recoil*.12;body.position.y=.1+Math.abs(recoil)*.08;arms.forEach(({shoulder,side},i)=>{shoulder.rotation.z=-side*(i===0?1.05:.78)+recoil*.12;});arms[0].elbow.rotation.z=-.55;arms[1].elbow.rotation.z=.38;legs[0].hip.rotation.z=.58+recoil*.1;legs[1].hip.rotation.z=-.42-recoil*.1;legs[0].knee.rotation.z=.3;}
+ if(phase===1){body.rotation.z=(nar?-.2:.2)+beat*.08;body.position.y=Math.abs(beat)*.08;arms[0].shoulder.rotation.z=-.9+beat*.28;arms[1].shoulder.rotation.z=.78-beat*.22;arms[0].elbow.rotation.z=-.62+Math.max(0,beat)*.25;arms[1].elbow.rotation.z=.5-Math.max(0,-beat)*.25;arms[0].fore.rotation.z=.22+Math.max(0,beat)*.35;arms[1].fore.rotation.z=-.18-Math.max(0,-beat)*.3;legs[0].hip.rotation.z=.18+beat*.12;legs[1].hip.rotation.z=-.16-beat*.12;}
+ if(phase===2){body.rotation.z=(nar?.42:-.42)+recoil*.12;body.position.y=.1+Math.abs(recoil)*.08;arms.forEach(({shoulder,side},i)=>{shoulder.rotation.z=-side*(i===0?1.05:.78)+recoil*.12;});arms[0].elbow.rotation.z=-.55;arms[1].elbow.rotation.z=.38;arms[0].fore.rotation.z=-.4+recoil*.18;arms[1].fore.rotation.z=.32-recoil*.16;legs[0].hip.rotation.z=.58+recoil*.1;legs[1].hip.rotation.z=-.42-recoil*.1;legs[0].knee.rotation.z=.3;}
  if(phase===3){const charge=Math.sin((t-11)*Math.PI/4);body.position.y=.12+Math.max(0,charge)*.28;body.rotation.z=(nar?-.34:.34)+charge*.12;arms.forEach(({shoulder,side},i)=>{shoulder.rotation.z=side*.18-(i===0?1.08:.9)+charge*.2;});arms[0].elbow.rotation.z=-.35;arms[1].elbow.rotation.z=.35;legs[0].hip.rotation.z=-.48;legs[1].hip.rotation.z=.55;}
 }
 function update(t){
