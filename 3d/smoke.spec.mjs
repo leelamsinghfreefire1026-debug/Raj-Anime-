@@ -29,6 +29,9 @@ test('3D scene renders, timeline seeks, playback controls work and WebM records'
   });
   await expect(page.locator('#clock')).toHaveText('00:05');
   await expect(page.locator('#shot')).toContainText('RUSH');
+  await expect(page.locator('#shot-title')).toHaveText('SHADOWS COLLIDE');
+  await expect(page.locator('.shot-card')).toHaveCSS('opacity', '1');
+  await expect(page.locator('#impact-flash')).toBeAttached();
 
   await page.locator('#play').click();
   await page.waitForTimeout(750);
