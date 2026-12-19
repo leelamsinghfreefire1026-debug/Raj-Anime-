@@ -66,7 +66,7 @@ function makeCharacter(kind){
    const elbow=new THREE.Group();elbow.position.y=-.58;shoulder.add(elbow);
    const fore=limb(elbow,sleeveMat,.55,.145);fore.rotation.z=-side*.12;
    sphere(elbow,.14,skin,[0,-.58,0],[1,.9,1]);
-   arms.push({shoulder,elbow,side});
+   arms.push({shoulder,elbow,side,fore});
  }
  const legs=[];
  for(const side of [-1,1]){
@@ -155,7 +155,7 @@ function pose(char,t,phase){
  const beat=Math.sin(t*9+(nar?0:Math.PI));
  const recoil=Math.sin(t*5+(nar?0:1.2));
  body.rotation.z=0;body.position.y=0;
- arms.forEach(({shoulder,elbow,side})=>{shoulder.rotation.set(0,0,side*.18);elbow.rotation.z=0;});
+ arms.forEach(({shoulder,elbow,side,fore})=>{shoulder.rotation.set(0,0,side*.18);elbow.rotation.z=0;fore.rotation.z=0;});
  legs.forEach(({hip,knee,side})=>{hip.rotation.z=side*.04;knee.rotation.z=0;});
  if(phase===0){body.position.y=Math.sin(t*3+(nar?0:1))*.035;arms.forEach(({shoulder,side})=>shoulder.rotation.z=side*.12+Math.sin(t*2)*.04);}
  if(phase===1){body.rotation.z=(nar?-.2:.2)+beat*.08;body.position.y=Math.abs(beat)*.08;arms[0].shoulder.rotation.z=-.9+beat*.28;arms[1].shoulder.rotation.z=.78-beat*.22;arms[0].elbow.rotation.z=-.62+Math.max(0,beat)*.25;arms[1].elbow.rotation.z=.5-Math.max(0,-beat)*.25;arms[0].fore.rotation.z=.22+Math.max(0,beat)*.35;arms[1].fore.rotation.z=-.18-Math.max(0,-beat)*.3;legs[0].hip.rotation.z=.18+beat*.12;legs[1].hip.rotation.z=-.16-beat*.12;}
