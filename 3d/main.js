@@ -151,25 +151,38 @@ function pose(char,t,phase){
 function update(t){
  elapsed=t;
  const phase=t<3?0:t<7?1:t<11?2:t<15?3:0;
- const names=['SHOT 01 · FACE OFF','SHOT 02 · FIRST CLASH','SHOT 03 · DODGE & COUNTER','SHOT 04 · CHAKRA IMPACT','SHOT 05 · FINAL STAND'];
+ const names=['SHOT 01 · FACE OFF','SHOT 02 · RUSH & CLASH','SHOT 03 · DODGE & COUNTER','SHOT 04 · CHAKRA IMPACT','SHOT 05 · FINAL STAND'];
  const idx=t<3?0:t<7?1:t<11?2:t<15?3:4;
  $('shot').textContent=names[idx];$('clock').textContent='00:'+String(Math.floor(t)).padStart(2,'0');
- $('hint').textContent=['Two shinobi face each other…','A rapid exchange of strikes!','A sharp dodge and counter!','Blue chakra and blazing fire collide in a burst!','The battlefield falls silent.'][idx];
+ $('hint').textContent=['Two shinobi face each other…','Naruto rushes in and the clash begins!','A sharp side-step opens the counter!','Blue chakra and blazing fire collide in a burst!','The battlefield falls silent.'][idx];
  pose(naruto,t,phase);pose(itachi,t,phase);
- const approach=t<3?0:t<7?Math.sin((t-3)/4*Math.PI)*.62:t<11?.16+Math.sin((t-7)*Math.PI/2)*.18:t<15?.12:0;
- const dodge=t>=7&&t<11?Math.sin((t-7)*Math.PI/2)*.22:0;
- naruto.root.position.x=-1.08+approach-dodge;itachi.root.position.x=1.08-approach+dodge;
- naruto.root.position.z=t>=7&&t<11?Math.sin((t-7)*Math.PI/2)*.42:0;itachi.root.position.z=t>=7&&t<11?-Math.sin((t-7)*Math.PI/2)*.3:0;
- naruto.root.rotation.y=t>3&&t<11?.12:0;itachi.root.rotation.y=t>3&&t<11?-.12:-.12;
- naruto.root.rotation.z=t>6&&t<11?Math.sin(t*5)*.035:0;itachi.root.rotation.z=t>6&&t<11?-Math.sin(t*5)*.035:0;
- // Short cinematic reframes: wide face-off, moving clash, close energy impact, final two-shot.
- const shake=t>11&&t<15?Math.sin(t*34)*.045:0;
+ // Choreographed movement beats: a forward rush, a clean side-step, then a counter lunge.
+ const rush=Math.max(0,Math.sin(Math.max(0,Math.min(1,(t-3.15)/1.2))*Math.PI));
+ const counter=Math.max(0,Math.sin(Math.max(0,Math.min(1,(t-8.05)/1.15))*Math.PI));
+ const retreat=t>=7&&t<11?Math.sin((t-7)*Math.PI/2):0;
+ const approach=t<3?0:t<7?Math.sin((t-3)/4*Math.PI)*.48:t<11?.12+counter*.22:t<15?.1:0;
+ naruto.root.position.x=-1.08+approach+rush*.16-retreat*.12;
+ itachi.root.position.x=1.08-approach-counter*.13+retreat*.12;
+ naruto.root.position.z=t>=7&&t<11?retreat*.5:0;
+ itachi.root.position.z=t>=7&&t<11?-retreat*.38:0;
+ naruto.root.rotation.y=t>3&&t<11?.18:0;itachi.root.rotation.y=t>3&&t<11?-.18:-.12;
+ naruto.root.rotation.z=t>6&&t<11?Math.sin(t*5)*.055:0;itachi.root.rotation.z=t>6&&t<11?-Math.sin(t*5)*.055:0;
+ // Cinematic shot language: wide establishing frame, tracking rush, orbit-like dodge,
+ // tight energy close-up, then a slow pull-back for the final face-off.
+ const impactShake=t>12.55&&t<13.65?Math.sin(t*48)*.065:0;
  const close=t>=11&&t<15;
- const cameraTargetX=t<3?0:t<7?Math.sin((t-3)*.7)*.12:t<11?Math.sin(t*1.1)*.2:0;
- camera.position.x=cameraTargetX+Math.sin(t*.42)*.09+shake;
- camera.position.y=(close?3.02:3.25)+Math.sin(t*.7)*.055+shake*.4;
- camera.position.z=close?9.15:(t>6&&t<11?10.1:10.7);
- camera.lookAt(0,close?1.95:1.72,0);
+ const dodgeShot=t>=7&&t<11;
+ const push=t>=3&&t<7;
+ const cameraTargetX=push?Math.sin((t-3)*.8)*.24:dodgeShot?Math.sin((t-7)*1.5)*.3:close?0:0;
+ const shotZoom=close?8.65:push?9.9:dodgeShot?10.0:10.7;
+ const shotHeight=close?3.0:2.95;
+ camera.position.x=cameraTargetX+Math.sin(t*.42)*.07+impactShake;
+ camera.position.y=shotHeight+Math.sin(t*.7)*.045+impactShake*.35;
+ camera.position.z=shotZoom;
+ camera.fov=close?35:push?37:38;
+ camera.updateProjectionMatrix();
+ camera.lookAt(cameraTargetX*.28,close?1.92:1.72,0);
+ camera.rotation.z=(dodgeShot?Math.sin((t-7)*1.3)*.018:0)+impactShake*.12;
  // The two energies build, meet, and burst without showing graphic impact.
  const charge=Math.max(0,Math.min(1,(t-11)/1.1));
  const fade=Math.max(0,1-(t-14.35)/.65);
