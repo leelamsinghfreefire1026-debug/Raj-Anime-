@@ -19,6 +19,7 @@ test('3D scene renders, timeline seeks, playback controls work and WebM records'
   expect(canvasState.webgl, 'WebGL context should initialize').toBeTruthy();
   expect(canvasState.width).toBeGreaterThan(0);
   expect(canvasState.height).toBeGreaterThan(0);
+  expect(canvasState.nonBlack, 'Canvas should contain rendered scene pixels').toBeTruthy();
   await page.screenshot({ path: 'test-results/scene-start.png', fullPage: true });
 
   const timeline = page.locator('#timeline');
