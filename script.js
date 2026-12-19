@@ -82,9 +82,10 @@ function fightPose(t,id){
  else if(t<16){x=id==='shin'?mv(590,675,(t-14)/2):mv(710,625,(t-14)/2);p='attack'}
  else if(t<18){x=id==='shin'?mv(675,405,(t-16)/2):mv(625,895,(t-16)/2);p='hit'}
  else if(t<21){x=id==='shin'?mv(405,515,(t-18)/3):mv(895,785,(t-18)/3);p='ready'}
- else if(t<24){x=id==='shin'?mv(515,625,(t-21)/3):mv(785,675,(t-21)/3);p='power'}
- else if(t<26){x=id==='shin'?mv(625,640,(t-24)/2):mv(675,640,(t-24)/2);p='attack'}
- else if(t<27.2){x=id==='shin'?mv(640,500,(t-26)/1.2):mv(640,780,(t-26)/1.2);p='hit'}
+ else if(t<24.8){x=id==='shin'?mv(515,610,(t-21)/3.8):mv(785,670,(t-21)/3.8);p='power'}
+ else if(t<26.5){x=id==='shin'?mv(610,650,(t-24.8)/1.7):mv(670,630,(t-24.8)/1.7);p='attack'}
+ else if(t<27.4){x=id==='shin'?mv(650,465,(t-26.5)/.9):mv(630,815,(t-26.5)/.9);p='hit'}
+ else if(t<28.7){x=id==='shin'?mv(465,505,(t-27.4)/1.3):mv(815,775,(t-27.4)/1.3);p='ready'}
  else {x=id==='shin'?520:760;p='power'}
  return{x,pose:p}
 }
@@ -96,9 +97,12 @@ function cameraFor(t){
   {a:10,b:14,z:1.08,x:775,label:'CAM 04 · RIN COUNTER'},
   {a:14,b:18,z:1.20,x:650,label:'CAM 05 · COUNTER IMPACT'},
   {a:18,b:22,z:1.02,x:640,label:'CAM 06 · TWO-SHOT'},
-  {a:22,b:26,z:1.12,x:640,label:'CAM 07 · POWER BUILD'},
-  {a:26,b:27.2,z:1.28,x:640,label:'CAM 08 · FINAL CLASH'},
-  {a:27.2,b:30,z:1.08,x:640,label:'CAM 09 · HERO ENDING'}
+  {a:22,b:24.8,z:1.10,x:640,label:'CAM 07 · POWER BUILD'},
+  {a:24.8,b:25.8,z:1.30,x:505,label:'CAM 08 · SHIN FINAL CHARGE'},
+  {a:25.8,b:26.5,z:1.42,x:640,label:'CAM 09 · CLASH CLOSE-UP'},
+  {a:26.5,b:27.4,z:1.34,x:640,label:'CAM 10 · IMPACT FREEZE'},
+  {a:27.4,b:28.7,z:1.08,x:640,label:'CAM 11 · AFTERMATH WIDE'},
+  {a:28.7,b:30,z:1.12,x:640,label:'CAM 12 · FINAL HERO SHOT'}
  ];
  let i=shots.findIndex(v=>t>=v.a&&t<v.b);if(i<0)i=shots.length-1;
  const a=shots[i],b=shots[Math.min(i+1,shots.length-1)];
@@ -119,6 +123,9 @@ function drawEffects(t){
   ctx.beginPath();ctx.arc(0,0,65+alpha*125,0,Math.PI*2);ctx.strokeStyle='rgba(125,205,255,'+alpha+')';ctx.lineWidth=7*alpha;ctx.stroke();ctx.restore();
  }
  if(t>22&&t<26.5){let a=(t-22)/4.5;ctx.save();ctx.globalAlpha=.2+.35*a;ctx.strokeStyle='#8adfff';ctx.lineWidth=3;for(let i=0;i<8;i++){let x=640+Math.cos(i*Math.PI/4)*a*280,y=340+Math.sin(i*Math.PI/4)*a*190;ctx.beginPath();ctx.arc(x,y,20+a*38,0,Math.PI*2);ctx.stroke()}ctx.restore()}
+ // Final clash: expanding energy rings and a lingering ground shockwave.
+ if(t>25.65&&t<27.8){const a=clamp((t-25.65)/1.45,0,1);ctx.save();ctx.translate(640,365);ctx.globalAlpha=(1-a)*.72;ctx.strokeStyle='#eaf8ff';ctx.lineWidth=5*(1-a)+1;for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(0,0,45+a*250+i*18,18+a*105+i*10,0,0,Math.PI*2);ctx.stroke()}ctx.restore()}
+ if(t>27.35&&t<28.8){const a=1-(t-27.35)/1.45;ctx.save();ctx.globalAlpha=a*.38;ctx.strokeStyle='#9edfff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(640,555,80+(1-a)*260,12+(1-a)*28,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
 }
 function render(t){
  const fight=state.fight,cam=fight?cameraFor(t):{zoom:1,x:640,label:'CAM · DIRECTOR',shot:0};
@@ -139,7 +146,7 @@ function resetRound(){health.shin=100;health.rin=100;roundOver=false;for(const i
 function syncUI(){let f=fighters[state.active];$('characterSelect').value=state.active;$('poseSelect').value=f.pose;$('expressionSelect').value=f.expression;$('position').value=f.x;$('positionValue').value=Math.round(f.x);$('selectedCard').innerHTML='<span class="avatar '+state.active+'-avatar">'+(state.active==='shin'?'忍':'凛')+'</span><span><b>'+f.name+'</b><small>'+(state.active==='shin'?'Amber fighter':'Azure fighter')+' · Original design</small></span>';renderFrames()}
 function addFrame(){let f=fighters[state.active],frame={time:Math.round(state.time*10)/10,x:f.x,pose:f.pose,expression:f.expression},idx=keyframes[state.active].findIndex(k=>Math.abs(k.time-frame.time)<.15);if(idx>=0)keyframes[state.active][idx]=frame;else keyframes[state.active].push(frame);keyframes[state.active].sort((a,b)=>a.time-b.time);save();renderFrames()}
 function jump(dir){let fs=[...keyframes[state.active]].sort((a,b)=>a.time-b.time),target=dir>0?fs.find(k=>k.time>state.time+.15):[...fs].reverse().find(k=>k.time<state.time-.15);if(target){state.time=target.time;state.playing=false;$('playBtn').textContent='▶ Play';applyFrames(state.active);syncUI()}}
-function loop(now){for(const id of ['shin','rin'])if(hitUntil[id]&&now>hitUntil[id]){if(fighters[id].pose==='hit')fighters[id].pose='ready';hitUntil[id]=0;}let dt=Math.min((now-last)/1000||0,.05);last=now;if(state.playing){const marks=[6,15,26.5],nearest=marks.reduce((a,b)=>Math.abs(state.time-a)<Math.abs(state.time-b)?a:b,marks[0]),distance=Math.abs(state.time-nearest),slowPulse=Math.exp(-Math.pow(distance/.34,2));state.time=(state.time+dt*(1-.72*slowPulse))%state.duration;}if(!state.fight&&!state.manual){applyFrames('shin');applyFrames('rin')}if(now-fpsAt>1000){$('fps').textContent=Math.round(fpsCount*1000/(now-fpsAt))+' FPS';fpsCount=0;fpsAt=now}fpsCount++;render(state.time);$('scrub').value=state.time/state.duration*100;$('timeLabel').textContent='00:'+String(Math.floor(state.time)).padStart(2,'0');let sceneNames={rooftop:['Rooftop Duel','SCENE 01 / DUSK'],forest:['Forest Ambush','SCENE 02 / DAWN'],arena:['Moonlit Arena','SCENE 03 / NIGHT']};$('sceneTitle').textContent=sceneNames[state.scene][0];$('sceneTag').textContent=sceneNames[state.scene][1];let captions=state.fight?['THE CITY HOLDS ITS BREATH.','SHIN MAKES THE FIRST MOVE.','A CLEAN HIT. THE FIGHT IS ON.','RIN ANSWERS WITH A COUNTER.','THE RIVALS RESET.','POWER GATHERS.','ONE LAST CLASH.','THE DUST SETTLES.']:['POSE. FRAME. ANIMATE.'];let capIndex=state.fight?(state.time<4?0:state.time<7?1:state.time<10?2:state.time<16?3:state.time<22?4:state.time<26?5:state.time<27.2?6:7):0;$('shotCaption').textContent=captions[capIndex];$('cameraLabel').textContent=state.fight?cameraFor(state.time).label:'CAM · DIRECTOR';requestAnimationFrame(loop)}
+function loop(now){for(const id of ['shin','rin'])if(hitUntil[id]&&now>hitUntil[id]){if(fighters[id].pose==='hit')fighters[id].pose='ready';hitUntil[id]=0;}let dt=Math.min((now-last)/1000||0,.05);last=now;if(state.playing){const marks=[6,15,26.5],nearest=marks.reduce((a,b)=>Math.abs(state.time-a)<Math.abs(state.time-b)?a:b,marks[0]),distance=Math.abs(state.time-nearest),slowPulse=Math.exp(-Math.pow(distance/.34,2));state.time=(state.time+dt*(1-.72*slowPulse))%state.duration;}if(!state.fight&&!state.manual){applyFrames('shin');applyFrames('rin')}if(now-fpsAt>1000){$('fps').textContent=Math.round(fpsCount*1000/(now-fpsAt))+' FPS';fpsCount=0;fpsAt=now}fpsCount++;render(state.time);$('scrub').value=state.time/state.duration*100;$('timeLabel').textContent='00:'+String(Math.floor(state.time)).padStart(2,'0');let sceneNames={rooftop:['Rooftop Duel','SCENE 01 / DUSK'],forest:['Forest Ambush','SCENE 02 / DAWN'],arena:['Moonlit Arena','SCENE 03 / NIGHT']};$('sceneTitle').textContent=sceneNames[state.scene][0];$('sceneTag').textContent=sceneNames[state.scene][1];let captions=state.fight?['THE CITY HOLDS ITS BREATH.','SHIN MAKES THE FIRST MOVE.','A CLEAN HIT. THE FIGHT IS ON.','RIN ANSWERS WITH A COUNTER.','THE RIVALS RESET.','POWER GATHERS.','SHIN CHARGES THE FINAL MOVE.','BOTH RIVALS COLLIDE.','THE FINAL IMPACT.','THE DUST SETTLES.','THE RIVALS HOLD THEIR GROUND.','THE END.']:['POSE. FRAME. ANIMATE.'];let capIndex=state.fight?(state.time<4?0:state.time<7?1:state.time<10?2:state.time<16?3:state.time<22?4:state.time<24.8?5:state.time<25.8?6:state.time<26.5?7:state.time<27.4?8:state.time<28.7?9:state.time<29.5?10:11):0;$('shotCaption').textContent=captions[capIndex];$('cameraLabel').textContent=state.fight?cameraFor(state.time).label:'CAM · DIRECTOR';requestAnimationFrame(loop)}
 $('playBtn').onclick=()=>{state.playing=!state.playing;$('playBtn').textContent=state.playing?'Ⅱ Pause':'▶ Play'};$('restartBtn').onclick=()=>{state.time=0;state.playing=true;$('playBtn').textContent='Ⅱ Pause'};
 $('scrub').oninput=e=>{state.time=Number(e.target.value)/100*state.duration;if(!state.fight&&!state.manual){applyFrames('shin');applyFrames('rin')}};
 $('sceneSelect').onchange=e=>{state.scene=e.target.value;save()};$('fightToggle').onchange=e=>{state.fight=e.target.checked;if(state.fight){state.manual=false;$('manualToggle').checked=false}syncUI()};$('manualToggle').onchange=e=>{state.manual=e.target.checked;if(state.manual){state.fight=false;$('fightToggle').checked=false;state.playing=false;$('playBtn').textContent='▶ Play'}else{for(const id of ['shin','rin'])fighters[id].pose='ready'}syncUI()};$('impactToggle').onchange=e=>state.impact=e.target.checked;$('fxToggle').onchange=e=>state.fx=e.target.checked;
