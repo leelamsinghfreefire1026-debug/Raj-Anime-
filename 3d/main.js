@@ -170,18 +170,34 @@ function burst(color,count=24){for(let i=0;i<count;i++){const p=new THREE.Mesh(n
 let start=performance.now(),playing=false,elapsed=0,recording=false,recorder=null,chunks=[],lastBurst=-10;
 const duration=18;
 const $=id=>document.getElementById(id);
+function smoothstep(a,b,x){const q=Math.max(0,Math.min(1,(x-a)/(b-a)));return q*q*(3-2*q);}
+function mix(a,b,w){return a+(b-a)*w;}
 function pose(char,t,phase){
  const {body,arms,legs,nar,hairSway}=char;
- hairSway.rotation.z=Math.sin(t*3.4+(nar?0:1.1))*.045+(phase===2?Math.sin(t*8)*.035:0);
- const beat=Math.sin(t*9+(nar?0:Math.PI));
- const recoil=Math.sin(t*5+(nar?0:1.2));
- body.rotation.z=0;body.position.y=0;
- arms.forEach(({shoulder,elbow,side,fore})=>{shoulder.rotation.set(0,0,side*.18);elbow.rotation.z=0;fore.rotation.z=0;});
- legs.forEach(({hip,knee,side})=>{hip.rotation.z=side*.04;knee.rotation.z=0;});
- if(phase===0){body.position.y=Math.sin(t*3+(nar?0:1))*.035;arms.forEach(({shoulder,side})=>shoulder.rotation.z=side*.12+Math.sin(t*2)*.04);}
- if(phase===1){body.rotation.z=(nar?-.2:.2)+beat*.08;body.position.y=Math.abs(beat)*.08;arms[0].shoulder.rotation.z=-.9+beat*.28;arms[1].shoulder.rotation.z=.78-beat*.22;arms[0].elbow.rotation.z=-.62+Math.max(0,beat)*.25;arms[1].elbow.rotation.z=.5-Math.max(0,-beat)*.25;arms[0].fore.rotation.z=.22+Math.max(0,beat)*.35;arms[1].fore.rotation.z=-.18-Math.max(0,-beat)*.3;legs[0].hip.rotation.z=.18+beat*.12;legs[1].hip.rotation.z=-.16-beat*.12;}
- if(phase===2){body.rotation.z=(nar?.42:-.42)+recoil*.12;body.position.y=.1+Math.abs(recoil)*.08;arms.forEach(({shoulder,side},i)=>{shoulder.rotation.z=-side*(i===0?1.05:.78)+recoil*.12;});arms[0].elbow.rotation.z=-.55;arms[1].elbow.rotation.z=.38;arms[0].fore.rotation.z=-.4+recoil*.18;arms[1].fore.rotation.z=.32-recoil*.16;legs[0].hip.rotation.z=.58+recoil*.1;legs[1].hip.rotation.z=-.42-recoil*.1;legs[0].knee.rotation.z=.3;}
- if(phase===3){const charge=Math.sin((t-11)*Math.PI/4);body.position.y=.12+Math.max(0,charge)*.28;body.rotation.z=(nar?-.34:.34)+charge*.12;arms.forEach(({shoulder,side},i)=>{shoulder.rotation.z=side*.18-(i===0?1.08:.9)+charge*.2;});arms[0].elbow.rotation.z=-.35;arms[1].elbow.rotation.z=.35;legs[0].hip.rotation.z=-.48;legs[1].hip.rotation.z=.55;}
+ const facing=nar?1:-1;
+ const rush=smoothstep(3,3.65,t)*(1-smoothstep(6.15,6.95,t));
+ const dodge=smoothstep(6.85,7.55,t)*(1-smoothstep(8,8.55,t));
+ const counter=smoothstep(7.85,8.55,t)*(1-smoothstep(10.15,10.95,t));
+ const charge=smoothstep(10.85,11.75,t)*(1-smoothstep(12.2,12.75,t));
+ const impact=smoothstep(12.25,12.8,t)*(1-smoothstep(13.35,14.05,t));
+ const recover=smoothstep(13.65,15.2,t);
+ const beat=Math.sin(t*8.5+(nar?0:Math.PI));
+ hairSway.rotation.z=Math.sin(t*2.4+(nar?0:1.1))*.025+Math.sin(t*3.4+(nar?0:1.1))*.018+(rush+counter)*Math.sin(t*10)*.025;
+ body.rotation.set(0,0,0);body.position.y=0;
+ arms.forEach(({shoulder,elbow,side,fore})=>{shoulder.rotation.set(0,0,side*.12);elbow.rotation.z=0;fore.rotation.z=0;});
+ legs.forEach(({hip,knee,side})=>{hip.rotation.z=side*.025;knee.rotation.z=0;});
+ const runCycle=Math.sin((t-3.15)*11);
+ body.rotation.z+=facing*(-.10*rush+.08*counter)+beat*.018*(rush+counter);
+ body.position.y+=.025*Math.sin(t*3+(nar?0:1))+.07*rush+.045*counter-.035*dodge;
+ arms.forEach(({shoulder,elbow,fore,side},i)=>{const swing=(i===0?1:-1)*runCycle*rush*.28;shoulder.rotation.z+=-side*.08+swing;elbow.rotation.z+=(-.25+Math.max(0,runCycle)*.3)*rush;fore.rotation.z+=swing*.45;});
+ legs.forEach(({hip,knee},i)=>{hip.rotation.z+=(i===0?1:-1)*runCycle*rush*.32;knee.rotation.z+=(i===0?.24:.08)*rush*(.5+.5*Math.sin((t-3)*11));});
+ body.rotation.z+=facing*.36*dodge;arms[0].shoulder.rotation.z+=-.82*dodge;arms[1].shoulder.rotation.z+=.54*dodge;arms[0].elbow.rotation.z+=-.52*dodge;arms[1].elbow.rotation.z+=.28*dodge;legs[0].hip.rotation.z+=.48*dodge;legs[0].knee.rotation.z+=.42*dodge;legs[1].hip.rotation.z-=.28*dodge;
+ body.rotation.z-=facing*.24*counter;body.position.y+=.045*counter*Math.sin(t*7);arms[0].shoulder.rotation.z+=-.96*counter;arms[1].shoulder.rotation.z+=.7*counter;arms[0].elbow.rotation.z+=-.62*counter;arms[1].elbow.rotation.z+=.4*counter;arms[0].fore.rotation.z+=.34*counter;arms[1].fore.rotation.z-=.24*counter;legs[0].hip.rotation.z+=-.42*counter;legs[1].hip.rotation.z+=.38*counter;legs[0].knee.rotation.z+=.3*counter;
+ body.rotation.z+=facing*.2*charge;body.position.y+=.13*charge+.025*Math.sin(t*12)*charge;arms[0].shoulder.rotation.z+=-.95*charge;arms[1].shoulder.rotation.z+=-.88*charge;arms[0].elbow.rotation.z+=-.36*charge;arms[1].elbow.rotation.z+=.36*charge;legs[0].hip.rotation.z+=-.32*charge;legs[1].hip.rotation.z+=.34*charge;
+ body.rotation.z+=facing*.14*impact;body.position.y-=.11*impact;arms.forEach(({shoulder,elbow,fore,side},i)=>{shoulder.rotation.z+=(-side*.34+(i===0?-.12:.12))*impact;elbow.rotation.z+=-.18*impact;fore.rotation.z+=.12*impact;});legs[0].hip.rotation.z+=.16*impact;legs[1].hip.rotation.z-=.14*impact;
+ body.rotation.z*=1-.72*recover;body.position.y*=1-.82*recover;
+ arms.forEach(({shoulder,elbow,fore,side})=>{shoulder.rotation.z=mix(shoulder.rotation.z,side*.12,recover);elbow.rotation.z=mix(elbow.rotation.z,0,recover);fore.rotation.z=mix(fore.rotation.z,0,recover);});
+ legs.forEach(({hip,knee,side})=>{hip.rotation.z=mix(hip.rotation.z,side*.025,recover);knee.rotation.z=mix(knee.rotation.z,0,recover);});
 }
 function update(t){
  elapsed=t;
