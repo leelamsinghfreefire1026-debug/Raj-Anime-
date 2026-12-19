@@ -147,6 +147,35 @@ function makeCharacter(kind){
  }else{
    box(body,'cloak inner collar',[.52,.09,.12],red,[0,2.19,.19]);
  }
+ // Phase 13: layered costume accents improve silhouette readability in vertical close-ups.
+ if(nar){
+   const patch=sphere(body,.105,gold,[-.43,1.93,.19],[1,.92,.24]);
+   const spiral=new THREE.Mesh(new THREE.TorusGeometry(.052,.012,6,24),dark);
+   spiral.position.set(-.43,1.93,.222);spiral.rotation.z=.35;body.add(spiral);
+   for(const side of [-1,1]){
+     const lapel=box(body,'layered jacket lapel',[.16,.48,.055],orange,[side*.22,1.88,.29]);
+     lapel.rotation.z=side*-.22;
+     const seam=box(body,'lapel piping',[.018,.42,.018],gold,[side*.28,1.88,.326]);
+     seam.rotation.z=side*-.22;
+   }
+   for(let i=0;i<3;i++){
+     const stitch=box(body,'jacket stitch',[.07,.014,.012],gold,[.35,1.48+i*.11,.267]);
+     stitch.rotation.z=.08;
+   }
+ }else{
+   for(const side of [-1,1]){
+     const panel=box(body,'layered cloak front panel',[.27,.94,.055],black,[side*.22,1.55,.315]);
+     panel.rotation.z=side*.035;
+     const piping=box(body,'cloak panel piping',[.018,.91,.018],red,[side*.36,1.55,.35]);
+     piping.rotation.z=side*.035;
+     const hem=box(body,'cloak hem accent',[.48,.035,.025],red,[side*.23,1.08,.34]);
+     hem.rotation.z=side*.035;
+   }
+   for(const x of [-.29,.29]){
+     const ring=new THREE.Mesh(new THREE.TorusGeometry(.082,.012,6,24),red);
+     ring.position.set(x,1.75,.335);body.add(ring);
+   }
+ }
  return {root,body,arms,legs,nar,hairSway};
 }
 const naruto=makeCharacter('naruto'),itachi=makeCharacter('itachi');
