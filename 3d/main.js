@@ -129,6 +129,20 @@ scene.add(clashFlash);
 const shockwave=new THREE.Mesh(new THREE.TorusGeometry(.55,.035,8,64),new THREE.MeshBasicMaterial({color:0xffd18a,transparent:true,opacity:0}));
 shockwave.rotation.x=Math.PI/2;scene.add(shockwave);
 const particles=new THREE.Group();scene.add(particles);
+// Phase 7: stylized motion streaks and drifting ember lights add depth to the action.
+const streaks=[];
+for(let i=0;i<3;i++){
+ const material=new THREE.MeshBasicMaterial({color:i===1?0x69baff:0xffa45d,transparent:true,opacity:0,depthWrite:false});
+ const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.012,.035,1,8),material);
+ mesh.visible=false;scene.add(mesh);streaks.push(mesh);
+}
+const embers=[];
+for(let i=0;i<34;i++){
+ const material=new THREE.MeshBasicMaterial({color:i%3===0?0x72baff:0xffa45d,transparent:true,opacity:.3+Math.random()*.35});
+ const ember=new THREE.Mesh(new THREE.SphereGeometry(.018+Math.random()*.022,6,6),material);
+ ember.userData={x:(Math.random()-.5)*6,y:Math.random()*4.6,z:-1.5-Math.random()*4,phase:Math.random()*Math.PI*2,speed:.35+Math.random()*.65};
+ scene.add(ember);embers.push(ember);
+}
 const auraMats=[new THREE.MeshBasicMaterial({color:0xff8a35,transparent:true,opacity:.22,side:THREE.DoubleSide}),new THREE.MeshBasicMaterial({color:0x4f9dff,transparent:true,opacity:.2,side:THREE.DoubleSide})];
 function makeAura(colorMat){const ring=new THREE.Mesh(new THREE.TorusGeometry(.88,.035,8,48),colorMat);ring.rotation.x=Math.PI/2;ring.position.y=.08;scene.add(ring);return ring;}
 const narAura=makeAura(auraMats[0]),itaAura=makeAura(auraMats[1]);
@@ -183,6 +197,27 @@ function update(t){
  camera.updateProjectionMatrix();
  camera.lookAt(cameraTargetX*.28,close?1.92:1.72,0);
  camera.rotation.z=(dodgeShot?Math.sin((t-7)*1.3)*.018:0)+impactShake*.12;
+ // Stylized speed streaks sweep across the frame during movement beats.
+ const streakActive=(t>=3.35&&t<6.9)||(t>=8.05&&t<10.75);
+ streaks.forEach((mesh,i)=>{
+   const active=streakActive;
+   mesh.visible=active;
+   mesh.material.opacity=active?(i===1?.36:.24)*(0.55+0.45*Math.sin(t*17+i)):0;
+   if(active){
+     const direction=(i-1)*.24;
+     const x=(i-1)*.28+Math.sin(t*8+i)*.35;
+     const y=1.2+i*.55+Math.cos(t*9+i)*.18;
+     const length=1.15+(i===1?.5:0);
+     mesh.position.set(x,y,.7+i*.08);
+     mesh.rotation.set(0,0,-.65+direction+Math.sin(t*5+i)*.16);
+     mesh.scale.set(1,length,1);
+   }
+ });
+ embers.forEach(ember=>{
+   const d=ember.userData;
+   ember.position.set(d.x+Math.sin(t*.55+d.phase)*.16,d.y+((t*d.speed+d.phase)%4.8),d.z);
+   ember.material.opacity=.18+.22*(.5+.5*Math.sin(t*3+d.phase));
+ });
  // The two energies build, meet, and burst without showing graphic impact.
  const charge=Math.max(0,Math.min(1,(t-11)/1.1));
  const fade=Math.max(0,1-(t-14.35)/.65);
